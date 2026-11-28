@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Новое хобби — MVP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">Новое хобби</a>
+        <nav class="nav" aria-label="Основная навигация">
+          <a href="#search">Поиск</a>
+          <a href="#saved">Сохранённые</a>
+          <a href="#metrics">Метрики</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <section class="hero">
+        <p class="eyebrow">MVP-платформа занятий в Москве</p>
+        <h1>Найдите занятие,<br />которое захочется попробовать</h1>
+        <p class="hero-copy">Сравните активности по интересам, времени, месту и бюджету.</p>
+      </section>
+
+      <section id="search" class="panel search-panel" aria-labelledby="search-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Шаг 1</p>
+            <h2 id="search-title">Что вы хотите попробовать?</h2>
+          </div>
+          <span class="status-pill">10 занятий в каталоге</span>
+        </div>
+        <form id="search-form" class="filters">
+          <label>
+            Направление
+            <select id="category">
+              <option value="">Любое направление</option>
+              <option value="Спорт">Спорт</option>
+              <option value="Танцы">Танцы</option>
+              <option value="Музыка">Музыка</option>
+              <option value="Творчество">Творчество</option>
+              <option value="Кулинария">Кулинария</option>
+              <option value="Языки">Языки</option>
+            </select>
+          </label>
+          <label>
+            Район
+            <select id="location">
+              <option value="">Любой район</option>
+              <option value="Центральный">Центральный</option>
+              <option value="Северный">Северный</option>
+              <option value="Западный">Западный</option>
+              <option value="Онлайн">Онлайн</option>
+            </select>
+          </label>
+          <label>
+            Дата
+            <input id="date" type="date" />
+          </label>
+          <label>
+            Максимальная цена, ₽
+            <input id="max-price" type="number" min="0" placeholder="Например, 3000" />
+          </label>
+          <button class="button primary" type="submit">Найти занятия</button>
+        </form>
+        <p id="form-message" class="form-message" role="status"></p>
+      </section>
+
+      <section id="results" class="results-section" aria-live="polite">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Шаг 2</p>
+            <h2>Подходящие занятия</h2>
+          </div>
+          <span id="result-count" class="muted"></span>
+        </div>
+        <div id="results-grid" class="cards"></div>
+      </section>
+
+      <section id="saved" class="saved-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Шаг 3</p>
+            <h2>Сохранённые занятия</h2>
+          </div>
+        </div>
+        <div id="saved-grid" class="cards"></div>
+      </section>
+
+      <section id="metrics" class="panel metrics-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Проверка продукта</p>
+            <h2>Метрики MVP</h2>
+          </div>
+          <button id="reset-metrics" class="button secondary" type="button">Сбросить данные</button>
+        </div>
+        <div id="metrics-grid" class="metrics-grid"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
