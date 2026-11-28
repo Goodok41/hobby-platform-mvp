@@ -20,6 +20,9 @@
 - [Проверки](TESTING.md)
 - [Участники и вклад](TEAM.md)
 - [История изменений](CHANGELOG.md)
+- [Инструкция для участников](CONTRIBUTOR_GUIDE.md)
+- [Общий промпт для чата](docs/project-context-prompt.md)
+- [Шаблон записи об изменении](docs/change-record-template.md)
 
 ## Статус
 
