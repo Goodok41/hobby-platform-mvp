@@ -13,6 +13,7 @@ const activities = [
 
 const state = {
   saved: JSON.parse(localStorage.getItem("savedActivities") || "[]"),
+  bookings: JSON.parse(localStorage.getItem("bookedActivities") || "[]"),
   searches: Number(localStorage.getItem("searchCount") || 0)
 };
 
@@ -37,7 +38,10 @@ function card(activity) {
     </div>
     <div class="card-footer">
       <span class="price">${activity.price.toLocaleString("ru-RU")} ₽</span>
-      <button class="button ${isSaved ? "secondary" : "primary"} save-button" data-id="${activity.id}" type="button">${isSaved ? "Сохранено" : "Сохранить"}</button>
+      <div class="card-actions">
+        <button class="button ${isSaved ? "secondary" : "primary"} save-button" data-id="${activity.id}" type="button">${isSaved ? "Сохранено" : "Сохранить"}</button>
+        <button class="button booking-button ${state.bookings.includes(activity.id) ? "secondary" : "outline"}" data-id="${activity.id}" type="button">${state.bookings.includes(activity.id) ? "Записано" : "Записаться"}</button>
+      </div>
     </div>
   </article>`;
 }
@@ -54,6 +58,7 @@ function renderSaved() {
 
 function renderMetrics() {
   const savedCount = state.saved.length;
+  const bookingCount = state.bookings.length;
   const byCategory = activities.reduce((acc, activity) => {
     if (state.saved.includes(activity.id)) acc[activity.category] = (acc[activity.category] || 0) + 1;
     return acc;
@@ -61,12 +66,13 @@ function renderMetrics() {
   const popular = Object.entries(byCategory).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
   const averagePrice = Math.round(activities.reduce((sum, activity) => sum + activity.price, 0) / activities.length);
   const conversion = state.searches ? `${Math.round((savedCount / state.searches) * 100)}%` : "0%";
-  const metrics = [[activities.length, "Занятий в каталоге"], [state.searches, "Поисковых действий"], [savedCount, "Сохранений"], [conversion, "Конверсия поиска в сохранение"], [popular, "Популярное направление"], [`${averagePrice.toLocaleString("ru-RU")} ₽`, "Средняя стоимость"]];
+  const metrics = [[activities.length, "Занятий в каталоге"], [state.searches, "Поисковых действий"], [savedCount, "Сохранений"], [bookingCount, "Записей на занятия"], [conversion, "Конверсия поиска в сохранение"], [popular, "Популярное направление"], [`${averagePrice.toLocaleString("ru-RU")} ₽`, "Средняя стоимость"]];
   $("#metrics-grid").innerHTML = metrics.map(([value, label]) => `<div class="metric"><div class="metric-value">${value}</div><div class="metric-label">${label}</div></div>`).join("");
 }
 
 function persist() {
   localStorage.setItem("savedActivities", JSON.stringify(state.saved));
+  localStorage.setItem("bookedActivities", JSON.stringify(state.bookings));
   localStorage.setItem("searchCount", String(state.searches));
 }
 
@@ -88,6 +94,19 @@ function saveActivity(id) {
   renderSaved();
   renderMetrics();
   toast("Занятие сохранено");
+}
+
+function bookActivity(id) {
+  if (state.bookings.includes(id)) {
+    toast("Вы уже записаны на это занятие");
+    return;
+  }
+  state.bookings.push(id);
+  persist();
+  renderResults(currentResults);
+  renderSaved();
+  renderMetrics();
+  toast("Запись подтверждена");
 }
 
 let currentResults = activities;
@@ -115,10 +134,13 @@ $("#search-form").addEventListener("submit", (event) => {
 document.addEventListener("click", (event) => {
   const button = event.target.closest(".save-button");
   if (button) saveActivity(Number(button.dataset.id));
+  const bookingButton = event.target.closest(".booking-button");
+  if (bookingButton) bookActivity(Number(bookingButton.dataset.id));
 });
 
 $("#reset-metrics").addEventListener("click", () => {
   state.saved = [];
+  state.bookings = [];
   state.searches = 0;
   persist();
   renderResults(currentResults);
