@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Проверка поиска в браузере</title>
+<p>Запускайте на отдельном тестовом origin: проверка использует localStorage.</p>
+<pre id="report">RUNNING</pre>
+<iframe id="app" src="../index.html" style="width: 1200px; height: 900px"></iframe>
+<script>
+const frame = document.querySelector('#app');
+frame.onload = async () => {
+  const doc = frame.contentDocument;
+  const get = id => doc.getElementById(id);
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const ids = () => [...get('results-grid').querySelectorAll('.save-button')].map(button => button.dataset.id);
+  const surprise = () => get('surprise-button').click();
+  const search = () => doc.querySelector('.search-actions .primary').click();
+  try {
+    assert(ids().length === 10, 'Initial catalog');
+    const buttons = doc.querySelectorAll('.search-actions button');
+    assert(buttons[0].getBoundingClientRect().top === buttons[1].getBoundingClientRect().top, 'Desktop buttons adjacent');
+    surprise();
+    assert(ids().length === 1, 'Random result');
+    for (let i = 0; i < 30; i++) {
+      const previous = ids()[0];
+      surprise();
+      assert(ids().length === 1 && ids()[0] !== previous, 'Repeat produces another option');
+    }
+    get('category').value = 'Спорт';
+    get('location').value = 'Западный';
+    get('date').value = '2026-12-10';
+    get('max-price').value = '1200';
+    surprise();
+    assert(ids().join() === '7', 'All filters');
+    surprise();
+    assert(get('form-message').textContent.includes('только одно'), 'Single result explanation');
+    get('results-grid').querySelector('.save-button').click();
+    get('results-grid').querySelector('.booking-button').click();
+    assert(get('results-grid').textContent.includes('Сохранено') && get('results-grid').textContent.includes('Записано'), 'Save and book random card');
+    get('max-price').value = '0';
+    surprise();
+    assert(ids().length === 0 && get('results-grid').textContent.includes('изменить условия'), 'No results');
+    get('max-price').value = '-1';
+    surprise();
+    assert(!get('max-price').validity.valid && ids().length === 0, 'Native validation');
+    get('search-form').reset();
+    search();
+    assert(ids().length === 10, 'Normal search restored');
+    get('category').value = 'Творчество';
+    search();
+    assert(ids().join() === '1,8,9', 'Normal category search');
+    for (const width of [850, 600, 375, 320]) {
+      frame.style.width = width + 'px';
+      await new Promise(resolve => setTimeout(resolve, 50));
+      assert(get('search-form').scrollWidth <= get('search-form').clientWidth, 'Search form overflow at ' + width);
+      for (const button of buttons) {
+        const rect = button.getBoundingClientRect();
+        assert(rect.left >= 0 && rect.right <= width, 'Button outside viewport at ' + width);
+      }
+    }
+    document.querySelector('#report').textContent = 'PASS: real browser clicks, validation, search, save/book, desktop and mobile layout';
+  } catch (error) {
+    document.querySelector('#report').textContent = 'FAIL: ' + error.message;
+  }
+};
+</script>

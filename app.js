@@ -110,6 +110,7 @@ function bookActivity(id) {
 }
 
 let currentResults = activities;
+let lastSurpriseId = null;
 $("#search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const category = $("#category").value;
@@ -122,10 +123,22 @@ $("#search-form").addEventListener("submit", (event) => {
     message.textContent = "Укажите корректную максимальную стоимость.";
     return;
   }
-  currentResults = activities.filter((activity) => (!category || activity.category === category) && (!location || activity.location === location || activity.format === location) && (!date || activity.date === date) && activity.price <= maxPrice);
+  const matches = activities.filter((activity) => (!category || activity.category === category) && (!location || activity.location === location || activity.format === location) && (!date || activity.date === date) && activity.price <= maxPrice);
+  message.textContent = "";
+  if (event.submitter?.id === "surprise-button") {
+    const alternatives = matches.filter((activity) => activity.id !== lastSurpriseId);
+    const candidates = alternatives.length ? alternatives : matches;
+    const selected = candidates[Math.floor(Math.random() * candidates.length)];
+    currentResults = selected ? [selected] : [];
+    if (selected) lastSurpriseId = selected.id;
+    if (matches.length === 1) {
+      message.textContent = "По этим параметрам подходит только одно занятие. Измените условия поиска, чтобы получить другой вариант.";
+    }
+  } else {
+    currentResults = matches;
+  }
   state.searches += 1;
   persist();
-  message.textContent = "";
   renderResults(currentResults);
   renderMetrics();
   $("#results").scrollIntoView({ behavior: "smooth", block: "start" });

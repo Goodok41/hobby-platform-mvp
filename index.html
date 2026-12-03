@@ -64,7 +64,10 @@
             Максимальная цена, ₽
             <input id="max-price" type="number" min="0" placeholder="Например, 3000" />
           </label>
-          <button class="button primary" type="submit">Найти занятия</button>
+          <div class="search-actions">
+            <button class="button primary" type="submit">Найти занятия</button>
+            <button id="surprise-button" class="button outline" type="submit" value="surprise">Удиви меня</button>
+          </div>
         </form>
         <p id="form-message" class="form-message" role="status"></p>
       </section>
