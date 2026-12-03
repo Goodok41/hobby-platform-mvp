@@ -65,13 +65,13 @@
             Максимальная цена, ₽
             <input id="max-price" type="number" min="0" placeholder="Например, 3000" />
           </label>
-          <label class="trial-filter">
-            <input id="trial-only" type="checkbox" />
-            Только пробные занятия
-          </label>
           <div class="search-actions">
             <button class="button primary" type="submit">Найти занятия</button>
             <button id="surprise-button" class="button outline" type="submit" value="surprise">Удиви меня</button>
+            <label class="trial-filter">
+              <input id="trial-only" type="checkbox" />
+              Только пробные занятия
+            </label>
           </div>
         </form>
         <p id="form-message" class="form-message" role="status"></p>
@@ -111,7 +111,11 @@
 
       <section id="bookings" class="bookings-section" aria-labelledby="bookings-title">
         <div class="section-heading">
-          <h2 id="bookings-title">Мои записи</h2>
+          <div>
+            <h2 id="bookings-title">Мои записи</h2>
+            <p class="bookings-description">Занятия, на которые вы записались. Чтобы выписаться и удалить занятие из этого списка, нажмите «Отменить запись».</p>
+          </div>
+          <a class="button outline" href="#search">Найти занятия</a>
         </div>
         <div id="bookings-grid" class="cards" aria-live="polite"></div>
       </section>

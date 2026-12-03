@@ -205,3 +205,16 @@ $("#reset-metrics").addEventListener("click", () => {
 });
 
 renderCollections();
+
+// «Мои записи» — отдельный экран; остальные ссылки возвращают общий каталог.
+function renderPage() {
+  const showBookings = window.location.hash === "#bookings";
+  [".hero", "#search", "#results", "#saved", "#metrics"].forEach((selector) => {
+    $(selector).hidden = showBookings;
+  });
+  $("#bookings").hidden = !showBookings;
+  if (showBookings) window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+window.addEventListener("hashchange", renderPage);
+renderPage();

@@ -62,9 +62,17 @@ frame.onload = async () => {
     assert(ids().join() === '1,2,8,10,4,7', 'Descending price');
     sort('date');
     assert(ids().join() === '1,2,4,7,8,10', 'Date sorting');
+    doc.querySelector('a[href="#bookings"]').click();
+    await new Promise(resolve => setTimeout(resolve, 100));
+    assert(!get('bookings').hidden && get('metrics').hidden && get('results').hidden, 'Dedicated bookings screen without metrics');
+    assert(get('bookings-grid').querySelector('.card').dataset.id === '7', 'Booked class shown on dedicated screen');
     get('bookings-grid').querySelector('.cancel-booking-button').click();
     assert(get('bookings-grid').textContent.includes('пока нет записей'), 'Cancel in My bookings');
     assert(get('saved-grid').querySelector('.booking-button'), 'Saved booking state synchronized');
+    assert(JSON.parse(frame.contentWindow.localStorage.getItem('bookedActivities')).length === 0, 'Cancellation saved to storage');
+    get('bookings').querySelector('a[href="#search"]').click();
+    await new Promise(resolve => setTimeout(resolve, 100));
+    assert(get('bookings').hidden && !get('results').hidden && !get('search').hidden, 'Return to search');
     get('saved-grid').querySelector('.remove-saved-button').click();
     assert(get('saved-grid').textContent.includes('Вы ещё ничего'), 'Remove from favorites');
     const first = get('results-grid').querySelector('.card');

@@ -24,7 +24,7 @@ function start(storage = {}) {
   };
   const api = new Function('document', 'localStorage', 'window', source + `
     return { results: () => currentResults, state, activities, sortedResults };
-  `)(document, localStorage, { setTimeout() {} });
+  `)(document, localStorage, { setTimeout() {}, location: { hash: "" }, addEventListener() {}, scrollTo() {} });
   return {
     ...api, storage,
     element: (id) => document.querySelector('#' + id),
