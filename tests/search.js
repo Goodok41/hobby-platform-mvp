@@ -23,7 +23,7 @@ function start(storage = {}) {
     setItem(key, value) { storage[key] = value; }
   };
   const api = new Function('document', 'localStorage', 'window', source + `
-    return { results: () => currentResults, state, activities };
+    return { results: () => currentResults, state, activities, sortedResults };
   `)(document, localStorage, { setTimeout() {} });
   return {
     ...api, storage,
@@ -74,7 +74,7 @@ app.click('booking', 7);
 app.click('booking', 7);
 assert(app.state.saved.length === 1 && app.state.bookings.length === 1, 'No duplicate saves/bookings');
 assert(app.results().length === 1 && app.results()[0].id === 7, 'Actions retain random result');
-assert(app.element('results-grid').innerHTML.includes('Сохранено') && app.element('results-grid').innerHTML.includes('Записано'), 'Card states');
+assert(app.element('results-grid').innerHTML.includes('Удалить из избранного') && app.element('results-grid').innerHTML.includes('Отменить запись'), 'Card states');
 const restored = start(app.storage);
 assert(restored.state.saved[0] === 7 && restored.state.bookings[0] === 7, 'Storage reload');
 for (const filters of [{ 'max-price': '0' }, { date: '2026-12-31' }, { location: 'Северный', category: 'Музыка' }]) {
@@ -101,4 +101,41 @@ assert(app.results().length === 10 && app.state.searches === searches, 'Invalid 
 assert(app.element('form-message').textContent.includes('корректную'), 'Invalid budget message');
 app.element('reset-metrics').listeners.click();
 assert(app.state.searches === 0 && app.state.saved.length === 0 && app.state.bookings.length === 0, 'Reset unchanged');
-'PASS: search, surprise, filters, repeats, empty/single results, save/book, persistence, reset';
+// Combined trial filtering, sorting and collection management.
+app.filters();
+app.element('trial-only').checked = true;
+app.search();
+assert(app.results().map(x => x.id).join() === '1,2,4,7,8,10', 'Trial filter');
+app.element('sort-order').value = 'price-asc';
+assert(app.sortedResults(app.results()).map(x => x.id).join() === '7,4,10,8,2,1', 'Ascending prices');
+app.element('sort-order').value = 'price-desc';
+assert(app.sortedResults(app.results()).map(x => x.id).join() === '1,2,8,10,4,7', 'Descending prices');
+app.element('sort-order').value = 'date';
+const reversed = [...app.activities].reverse();
+assert(app.sortedResults(reversed).map(x => x.id).join() === '1,2,3,4,5,6,7,8,9,10', 'Date and time sorting');
+assert(reversed[0].id === 10 && app.activities[0].id === 1, 'Sorting does not mutate catalog');
+app.filters({ category: 'Спорт', location: 'Западный', date: '2026-12-10', 'max-price': '1200' });
+app.search(true);
+assert(app.results()[0].id === 7, 'Trial plus all filters and surprise');
+app.click('save', 7);
+app.click('booking', 7);
+app.click('remove-saved', 7);
+assert(app.state.saved.length === 0 && app.state.bookings[0] === 7, 'Removing favorite preserves booking');
+assert(app.element('saved-grid').innerHTML.includes('Вы ещё ничего'), 'Empty favorites');
+app.click('save', 7);
+app.click('cancel-booking', 7);
+assert(app.state.saved[0] === 7 && app.state.bookings.length === 0, 'Cancelling preserves favorite');
+assert(app.element('bookings-grid').innerHTML.includes('пока нет записей'), 'Empty bookings');
+assert(start(app.storage).state.bookings.length === 0, 'Cancellation persists');
+app.click('booking', 7);
+assert(app.element('bookings-grid').innerHTML.includes('Йога для начинающих'), 'Rebooking');
+assert(app.results().length === 1 && app.results()[0].id === 7, 'Actions preserve surprise');
+app.filters({ location: 'Онлайн' });
+app.search();
+assert(app.results().length === 0, 'No online trial results');
+app.element('trial-only').checked = false;
+app.search();
+assert(app.results().length === 2, 'Disabling trial restores matches');
+app.element('reset-metrics').listeners.click();
+assert(app.element('bookings-grid').innerHTML.includes('пока нет записей'), 'Reset clears bookings view');
+'PASS: search, surprise, trial, sorting, remove/cancel, persistence, reset';

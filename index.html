@@ -13,6 +13,7 @@
         <nav class="nav" aria-label="Основная навигация">
           <a href="#search">Поиск</a>
           <a href="#saved">Сохранённые</a>
+          <a href="#bookings">Мои записи</a>
           <a href="#metrics">Метрики</a>
         </nav>
       </div>
@@ -64,6 +65,10 @@
             Максимальная цена, ₽
             <input id="max-price" type="number" min="0" placeholder="Например, 3000" />
           </label>
+          <label class="trial-filter">
+            <input id="trial-only" type="checkbox" />
+            Только пробные занятия
+          </label>
           <div class="search-actions">
             <button class="button primary" type="submit">Найти занятия</button>
             <button id="surprise-button" class="button outline" type="submit" value="surprise">Удиви меня</button>
@@ -78,7 +83,18 @@
             <p class="eyebrow">Шаг 2</p>
             <h2>Подходящие занятия</h2>
           </div>
-          <span id="result-count" class="muted"></span>
+          <div class="results-controls">
+            <label>
+              Сортировка
+              <select id="sort-order">
+                <option value="default">По умолчанию</option>
+                <option value="price-asc">Сначала дешевле</option>
+                <option value="price-desc">Сначала дороже</option>
+                <option value="date">По ближайшей дате</option>
+              </select>
+            </label>
+            <span id="result-count" class="muted"></span>
+          </div>
         </div>
         <div id="results-grid" class="cards"></div>
       </section>
@@ -91,6 +107,13 @@
           </div>
         </div>
         <div id="saved-grid" class="cards"></div>
+      </section>
+
+      <section id="bookings" class="bookings-section" aria-labelledby="bookings-title">
+        <div class="section-heading">
+          <h2 id="bookings-title">Мои записи</h2>
+        </div>
+        <div id="bookings-grid" class="cards" aria-live="polite"></div>
       </section>
 
       <section id="metrics" class="panel metrics-section">

@@ -10,10 +10,11 @@ frame.onload = async () => {
   const doc = frame.contentDocument;
   const get = id => doc.getElementById(id);
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const ids = () => [...get('results-grid').querySelectorAll('.save-button')].map(button => button.dataset.id);
+  const ids = () => [...get('results-grid').querySelectorAll('.card')].map(button => button.dataset.id);
   const surprise = () => get('surprise-button').click();
   const search = () => doc.querySelector('.search-actions .primary').click();
   try {
+    get('reset-metrics').click();
     assert(ids().length === 10, 'Initial catalog');
     const buttons = doc.querySelectorAll('.search-actions button');
     assert(buttons[0].getBoundingClientRect().top === buttons[1].getBoundingClientRect().top, 'Desktop buttons adjacent');
@@ -34,7 +35,7 @@ frame.onload = async () => {
     assert(get('form-message').textContent.includes('только одно'), 'Single result explanation');
     get('results-grid').querySelector('.save-button').click();
     get('results-grid').querySelector('.booking-button').click();
-    assert(get('results-grid').textContent.includes('Сохранено') && get('results-grid').textContent.includes('Записано'), 'Save and book random card');
+    assert(get('results-grid').textContent.includes('Удалить из избранного') && get('results-grid').textContent.includes('Отменить запись'), 'Save and book random card');
     get('max-price').value = '0';
     surprise();
     assert(ids().length === 0 && get('results-grid').textContent.includes('изменить условия'), 'No results');
@@ -47,16 +48,52 @@ frame.onload = async () => {
     get('category').value = 'Творчество';
     search();
     assert(ids().join() === '1,8,9', 'Normal category search');
+    get('search-form').reset();
+    get('trial-only').click();
+    search();
+    assert(ids().join() === '1,2,4,7,8,10', 'Trial filter');
+    const sort = value => {
+      get('sort-order').value = value;
+      get('sort-order').dispatchEvent(new frame.contentWindow.Event('change'));
+    };
+    sort('price-asc');
+    assert(ids().join() === '7,4,10,8,2,1', 'Ascending price');
+    sort('price-desc');
+    assert(ids().join() === '1,2,8,10,4,7', 'Descending price');
+    sort('date');
+    assert(ids().join() === '1,2,4,7,8,10', 'Date sorting');
+    get('bookings-grid').querySelector('.cancel-booking-button').click();
+    assert(get('bookings-grid').textContent.includes('пока нет записей'), 'Cancel in My bookings');
+    assert(get('saved-grid').querySelector('.booking-button'), 'Saved booking state synchronized');
+    get('saved-grid').querySelector('.remove-saved-button').click();
+    assert(get('saved-grid').textContent.includes('Вы ещё ничего'), 'Remove from favorites');
+    const first = get('results-grid').querySelector('.card');
+    const selectedId = first.dataset.id;
+    first.querySelector('.booking-button').click();
+    assert(get('bookings-grid').querySelector('.card').dataset.id === selectedId, 'Book from sorted search');
+    get('bookings-grid').querySelector('.save-button').click();
+    assert(get('saved-grid').querySelector('.card').dataset.id === selectedId, 'Save from My bookings');
+    get('saved-grid').querySelector('.cancel-booking-button').click();
+    assert(get('bookings-grid').textContent.includes('пока нет записей'), 'Cancel from favorites');
+    surprise();
+    assert(ids().length === 1 && get('results-grid').textContent.includes('Пробное занятие'), 'Trial surprise with sorting');
+    sort('price-asc');
+    assert(ids().length === 1, 'Sorting preserves surprise');
+    get('search-form').reset();
+    search();
+    sort('default');
+    assert(ids().length === 10, 'Restore catalog');
     for (const width of [850, 600, 375, 320]) {
       frame.style.width = width + 'px';
       await new Promise(resolve => setTimeout(resolve, 50));
+      assert(doc.documentElement.scrollWidth <= width, 'Page overflow at ' + width);
       assert(get('search-form').scrollWidth <= get('search-form').clientWidth, 'Search form overflow at ' + width);
       for (const button of buttons) {
         const rect = button.getBoundingClientRect();
         assert(rect.left >= 0 && rect.right <= width, 'Button outside viewport at ' + width);
       }
     }
-    document.querySelector('#report').textContent = 'PASS: real browser clicks, validation, search, save/book, desktop and mobile layout';
+    document.querySelector('#report').textContent = 'PASS: search, surprise, trial, sorting, favorites, bookings, validation and responsive layout';
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL: ' + error.message;
   }

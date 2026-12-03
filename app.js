@@ -27,7 +27,8 @@ function formatDate(value) {
 
 function card(activity) {
   const isSaved = state.saved.includes(activity.id);
-  return `<article class="card">
+  const isBooked = state.bookings.includes(activity.id);
+  return `<article class="card" data-id="${activity.id}">
     <span class="card-tag">${activity.category}</span>
     <h3>${activity.title}</h3>
     <p>${activity.description}</p>
@@ -39,21 +40,47 @@ function card(activity) {
     <div class="card-footer">
       <span class="price">${activity.price.toLocaleString("ru-RU")} ₽</span>
       <div class="card-actions">
-        <button class="button ${isSaved ? "secondary" : "primary"} save-button" data-id="${activity.id}" type="button">${isSaved ? "Сохранено" : "Сохранить"}</button>
-        <button class="button booking-button ${state.bookings.includes(activity.id) ? "secondary" : "outline"}" data-id="${activity.id}" type="button">${state.bookings.includes(activity.id) ? "Записано" : "Записаться"}</button>
+        <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
+        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button">${isBooked ? "Отменить запись" : "Записаться"}</button>
       </div>
     </div>
   </article>`;
 }
 
+function byDate(a, b) {
+  return `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`);
+}
+
+function sortedResults(items) {
+  const order = $("#sort-order").value;
+  return [...items].sort((a, b) => {
+    if (order === "price-asc") return a.price - b.price || byDate(a, b);
+    if (order === "price-desc") return b.price - a.price || byDate(a, b);
+    if (order === "date") return byDate(a, b);
+    return 0;
+  });
+}
+
 function renderResults(items) {
   $("#result-count").textContent = `${items.length} ${items.length === 1 ? "вариант" : "варианта"}`;
-  resultsGrid.innerHTML = items.length ? items.map(card).join("") : '<div class="empty">По этим параметрам ничего не найдено. Попробуйте изменить условия поиска.</div>';
+  resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : '<div class="empty">По этим параметрам ничего не найдено. Попробуйте изменить условия поиска.</div>';
 }
 
 function renderSaved() {
   const items = activities.filter((activity) => state.saved.includes(activity.id));
   savedGrid.innerHTML = items.length ? items.map(card).join("") : '<div class="empty">Вы ещё ничего не сохранили. Найдите занятие, которое захотите попробовать.</div>';
+}
+
+function renderBookings() {
+  const items = activities.filter((activity) => state.bookings.includes(activity.id)).sort(byDate);
+  $("#bookings-grid").innerHTML = items.length ? items.map(card).join("") : '<div class="empty">У вас пока нет записей. Найдите интересное занятие и нажмите «Записаться».</div>';
+}
+
+function renderCollections() {
+  renderResults(currentResults);
+  renderSaved();
+  renderBookings();
+  renderMetrics();
 }
 
 function renderMetrics() {
@@ -90,9 +117,7 @@ function saveActivity(id) {
   }
   state.saved.push(id);
   persist();
-  renderResults(currentResults);
-  renderSaved();
-  renderMetrics();
+  renderCollections();
   toast("Занятие сохранено");
 }
 
@@ -103,10 +128,22 @@ function bookActivity(id) {
   }
   state.bookings.push(id);
   persist();
-  renderResults(currentResults);
-  renderSaved();
-  renderMetrics();
+  renderCollections();
   toast("Запись подтверждена");
+}
+
+function removeSavedActivity(id) {
+  state.saved = state.saved.filter((savedId) => savedId !== id);
+  persist();
+  renderCollections();
+  toast("Занятие удалено из избранного");
+}
+
+function cancelBooking(id) {
+  state.bookings = state.bookings.filter((bookedId) => bookedId !== id);
+  persist();
+  renderCollections();
+  toast("Запись отменена");
 }
 
 let currentResults = activities;
@@ -116,6 +153,7 @@ $("#search-form").addEventListener("submit", (event) => {
   const category = $("#category").value;
   const location = $("#location").value;
   const date = $("#date").value;
+  const trialOnly = $("#trial-only").checked;
   const maxPriceValue = $("#max-price").value;
   const maxPrice = maxPriceValue ? Number(maxPriceValue) : Infinity;
   const message = $("#form-message");
@@ -123,7 +161,7 @@ $("#search-form").addEventListener("submit", (event) => {
     message.textContent = "Укажите корректную максимальную стоимость.";
     return;
   }
-  const matches = activities.filter((activity) => (!category || activity.category === category) && (!location || activity.location === location || activity.format === location) && (!date || activity.date === date) && activity.price <= maxPrice);
+  const matches = activities.filter((activity) => (!category || activity.category === category) && (!location || activity.location === location || activity.format === location) && (!date || activity.date === date) && activity.price <= maxPrice && (!trialOnly || activity.trial));
   message.textContent = "";
   if (event.submitter?.id === "surprise-button") {
     const alternatives = matches.filter((activity) => activity.id !== lastSurpriseId);
@@ -144,11 +182,17 @@ $("#search-form").addEventListener("submit", (event) => {
   $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+$("#sort-order").addEventListener("change", () => renderResults(currentResults));
+
 document.addEventListener("click", (event) => {
   const button = event.target.closest(".save-button");
   if (button) saveActivity(Number(button.dataset.id));
   const bookingButton = event.target.closest(".booking-button");
   if (bookingButton) bookActivity(Number(bookingButton.dataset.id));
+  const removeButton = event.target.closest(".remove-saved-button");
+  if (removeButton) removeSavedActivity(Number(removeButton.dataset.id));
+  const cancelButton = event.target.closest(".cancel-booking-button");
+  if (cancelButton) cancelBooking(Number(cancelButton.dataset.id));
 });
 
 $("#reset-metrics").addEventListener("click", () => {
@@ -156,12 +200,8 @@ $("#reset-metrics").addEventListener("click", () => {
   state.bookings = [];
   state.searches = 0;
   persist();
-  renderResults(currentResults);
-  renderSaved();
-  renderMetrics();
+  renderCollections();
   toast("Данные MVP сброшены");
 });
 
-renderResults(activities);
-renderSaved();
-renderMetrics();
+renderCollections();
