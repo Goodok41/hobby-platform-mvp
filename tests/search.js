@@ -10,8 +10,12 @@ function start(storage = {}) {
   const document = {
     querySelector(selector) {
       if (!elements[selector]) elements[selector] = {
-        value: '', textContent: '', innerHTML: '', listeners: {},
+        value: '', checked: false, textContent: '', innerHTML: '', listeners: {},
         addEventListener(type, callback) { this.listeners[type] = callback; },
+        reset() {
+          ['category', 'location', 'date', 'max-price', 'sort-order'].forEach(id => { document.querySelector('#' + id).value = id === 'sort-order' ? 'default' : ''; });
+          document.querySelector('#trial-only').checked = false;
+        },
         scrollIntoView() {}, classList: { add() {}, remove() {} }
       };
       return elements[selector];
@@ -23,7 +27,7 @@ function start(storage = {}) {
     setItem(key, value) { storage[key] = value; }
   };
   const api = new Function('document', 'localStorage', 'window', source + `
-    return { results: () => currentResults, state, activities, sortedResults };
+    return { results: () => currentResults, state, activities, sortedResults, resultWord, upcomingActivities };
   `)(document, localStorage, { setTimeout() {}, location: { hash: "" }, addEventListener() {}, scrollTo() {} });
   return {
     ...api, storage,
@@ -46,7 +50,13 @@ function start(storage = {}) {
   };
 }
 const app = start();
-assert(app.results().length === 10, 'Initial catalog');
+assert(app.results().length === 9, 'Initial catalog excludes past activities');
+assert(!app.results().some(item => item.id === 1), 'Past activity excluded');
+assert(app.resultWord(1) === 'вариант' && app.resultWord(2) === 'варианта' && app.resultWord(4) === 'варианта', 'Singular and 2-4 declension');
+assert([5, 10, 11, 12, 14, 15, 20, 25, 111, 114].every(n => app.resultWord(n) === 'вариантов'), 'Plural declension');
+assert(app.resultWord(21) === 'вариант' && app.resultWord(22) === 'варианта' && app.resultWord(24) === 'варианта', '21-24 declension');
+const corrupted = start({ savedActivities: '{broken', bookedActivities: 'null', searchCount: 'not-a-number' });
+assert(corrupted.state.saved.length === 0 && corrupted.state.bookings.length === 0 && corrupted.state.searches === 0, 'Corrupted storage falls back to empty state');
 app.search(true);
 assert(app.results().length === 1, 'One random result with empty filters');
 for (let i = 0; i < 100; i++) {
@@ -90,10 +100,24 @@ assert(app.results().map(x => x.id).join(',') === '3,9', 'Normal search after ra
 assert(app.element('form-message').textContent === '', 'Old explanation cleared');
 app.filters({ category: 'Творчество', location: 'Северный', date: '2026-12-11', 'max-price': '1700' });
 app.search();
-assert(app.results().length === 1 && app.results()[0].id === 8, 'Normal search with all filters');
+assert(app.results().length === 1 && app.results()[0].id === 8, 'Date lower bound includes selected date');
+app.filters({ date: '2026-12-10' });
+app.search();
+assert(app.results().map(x => x.id).join(',') === '7,8,9,10', 'Date filter includes selected date and later dates');
+app.filters({ date: '2026-02-30' });
+const beforeInvalid = app.state.searches;
+app.search();
+assert(app.state.searches === beforeInvalid && app.element('form-message').textContent.includes('Проверьте фильтры'), 'Invalid date is rejected');
+app.filters({ category: 'Несуществующая категория' });
+app.search();
+assert(app.state.searches === beforeInvalid, 'Invalid select value is rejected');
+app.filters({});
+app.element('trial-only').checked = true;
+app.element('reset-filters').listeners.click();
+assert(app.element('trial-only').checked === false && app.element('date').value === '' && app.results().length === 9, 'Reset clears all filters and restores upcoming catalog');
 app.filters();
 app.search();
-assert(app.results().length === 10, 'Normal empty search restores catalog');
+assert(app.results().length === 9, 'Normal empty search restores future catalog');
 app.filters({ 'max-price': '-1' });
 const searches = app.state.searches;
 app.search(true);
@@ -105,14 +129,14 @@ assert(app.state.searches === 0 && app.state.saved.length === 0 && app.state.boo
 app.filters();
 app.element('trial-only').checked = true;
 app.search();
-assert(app.results().map(x => x.id).join() === '1,2,4,7,8,10', 'Trial filter');
+assert(app.results().map(x => x.id).join() === '2,4,7,8,10', 'Trial filter excludes past activity');
 app.element('sort-order').value = 'price-asc';
-assert(app.sortedResults(app.results()).map(x => x.id).join() === '7,4,10,8,2,1', 'Ascending prices');
+assert(app.sortedResults(app.results()).map(x => x.id).join() === '7,4,10,8,2', 'Ascending prices');
 app.element('sort-order').value = 'price-desc';
-assert(app.sortedResults(app.results()).map(x => x.id).join() === '1,2,8,10,4,7', 'Descending prices');
+assert(app.sortedResults(app.results()).map(x => x.id).join() === '2,8,10,4,7', 'Descending prices');
 app.element('sort-order').value = 'date';
 const reversed = [...app.activities].reverse();
-assert(app.sortedResults(reversed).map(x => x.id).join() === '1,2,3,4,5,6,7,8,9,10', 'Date and time sorting');
+assert(app.sortedResults(reversed.filter(x => x.date >= '2026-12-06')).map(x => x.id).join() === '2,3,4,5,6,7,8,9,10', 'Date and time sorting');
 assert(reversed[0].id === 10 && app.activities[0].id === 1, 'Sorting does not mutate catalog');
 app.filters({ category: 'Спорт', location: 'Западный', date: '2026-12-10', 'max-price': '1200' });
 app.search(true);
@@ -138,4 +162,4 @@ app.search();
 assert(app.results().length === 2, 'Disabling trial restores matches');
 app.element('reset-metrics').listeners.click();
 assert(app.element('bookings-grid').innerHTML.includes('пока нет записей'), 'Reset clears bookings view');
-'PASS: search, surprise, trial, sorting, remove/cancel, persistence, reset';
+'PASS: search, surprise, declension, future dates, lower-bound date filter, invalid filters, reset, storage recovery, trial, sorting, remove/cancel, persistence';
