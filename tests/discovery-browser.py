@@ -39,6 +39,36 @@ def run(browser, url, server, database):
     assert result['status'] == 'PASS', result
     print('Integration harness:', result['count'], 'assertions', flush=True)
 
+    # Booking requires explicit contact-form submission; opening or cancelling changes no plans.
+    card19=page.locator('#results-grid .card[data-id="19"]')
+    expect(card19.locator('.booking-button')).to_have_text('Записаться')
+    expect(card19.locator('.share-button')).to_have_text('⋯')
+    expect(card19.locator('.card-actions .share-button')).to_have_count(0)
+    card19.locator('.share-button').click()
+    expect(page.locator('.reveal-share-button')).to_have_text('Поделиться')
+    expect(page.locator('#share-options a')).to_have_count(0)
+    page.locator('#close-share-menu').click()
+    card19.locator('.booking-button').click()
+    expect(page.locator('#booking-availability')).to_contain_text('демо')
+    assert page.evaluate('state.bookings.length')==0
+    page.locator('#booking-pay').click()
+    expect(page.locator('#payment-preview')).to_be_hidden()
+    page.locator('#booking-name').fill('   ')
+    page.locator('#booking-email').fill('bad-email')
+    page.locator('#booking-phone').fill('123')
+    page.locator('#booking-pay').click()
+    assert page.evaluate('state.bookings.length')==0
+    page.locator('#booking-name').fill('Демо')
+    page.locator('#booking-email').fill('demo@example.test')
+    page.locator('#booking-pay').click()
+    assert not page.locator('#booking-phone').evaluate('(el)=>el.checkValidity()')
+    page.keyboard.press('Escape')
+    expect(page.locator('#booking-dialog')).not_to_be_visible()
+    expect(page.locator('#booking-email')).to_have_value('')
+    page.locator('#results-grid .card[data-id="20"] .booking-button').click()
+    expect(page.locator('#booking-availability')).to_contain_text('мест нет')
+    expect(page.locator('#booking-pay')).to_be_disabled()
+    page.locator('#close-booking').click()
     page.locator('#advanced-filters').evaluate("el=>el.open=true")
     page.locator('#query').fill('  РИСОВАНИЕ  ')
     page.locator('#search-form button[type=submit]').click()
@@ -137,6 +167,7 @@ def run(browser, url, server, database):
     confirm_booking(page)
     expect(detail_card().locator('.cancel-booking-button')).to_be_visible()
     account_date = detail_card().locator('time').get_attribute('datetime')
+    assert page.evaluate("!JSON.stringify(state).includes('booking@example.test') && !JSON.stringify(localStorage).includes('booking@example.test')")
     page.clock.set_fixed_time('2027-03-01T12:00:00Z')
     go('bookings')
     page.reload()
@@ -195,9 +226,14 @@ def run(browser, url, server, database):
     }''')
     for width in [320,375,600,850,1200]:
         page.set_viewport_size({'width':width,'height':900})
-        for route in ['search','bookings','activity-19']:
+        for route in ['search','bookings','activity-19','activity-7']:
             go(route)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (width,route)
+            if route=='activity-7':
+                detail_card().locator('.booking-button').click()
+                expect(page.locator('#booking-dialog')).to_be_visible()
+                assert page.locator('#booking-dialog').evaluate('(el)=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight+1}')
+                page.locator('#close-booking').click()
             if route=='bookings':
                 page.locator('.calendar-event').first.click()
                 expect(page.locator('#calendar-preview')).to_be_visible()

@@ -660,7 +660,7 @@ function openShareMenu(id,trigger,networks = !trigger.classList.contains("card-m
 }
 $("#close-share-menu").addEventListener('click',()=>closeShareMenu());
 $("#share-options").addEventListener('click',async event=>{
-  if(event.target.closest('.reveal-share-button'))openShareMenu(menuActivityId,menuTrigger,true);
+  if(event.target.closest('.reveal-share-button')){event.stopPropagation();openShareMenu(menuActivityId,menuTrigger,true);return;}
   if(event.target.closest('.copy-link-button')){closeShareMenu();await copyActivityLink(menuActivityId,menuTrigger);}
   if(event.target.closest('.native-share-button')){
     try{await navigator.share(shareData(menuActivityId));closeShareMenu();}catch(error){if(error.name!=='AbortError')await copyActivityLink(menuActivityId,menuTrigger);}
@@ -682,6 +682,7 @@ function openBookingForm(id,trigger) {
   closeCalendarPreview();closeShareMenu(false);
   pendingBooking={id,schedule,owner:ownerKey()};
   $("#booking-form").reset();
+  $("#booking-name").setCustomValidity('');$("#booking-phone").setCustomValidity('');
   $("#booking-form").hidden=false;$("#payment-preview").hidden=true;
   $("#booking-name").value=activeProfile?.name||"";
   $("#booking-email").value=activeProfile?.email||"";
