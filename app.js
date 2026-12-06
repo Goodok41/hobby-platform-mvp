@@ -186,7 +186,12 @@ function changeActivity(kind, id, add, success) {
   else if (kind === "search") state.searches++;
   else if (add && !state[kind].includes(id)) state[kind].push(id);
   else if (!add) state[kind] = state[kind].filter(value => value !== id);
-  persist();
+  try {
+    persist();
+  } catch (error) {
+    if (error.name !== "SecurityError" && error.name !== "QuotaExceededError") throw error;
+    if (success) success += ". Данные доступны до перезагрузки страницы.";
+  }
   renderCollections();
   if (success) toast(success);
 }
@@ -213,6 +218,7 @@ function setResults(items, suggestion = null) {
 
 function submitSearch(event) {
   event.preventDefault();
+  if (!searchForm.reportValidity()) return;
   const category = $("#category").value;
   const location = $("#location").value;
   const date = $("#date").value;
@@ -268,6 +274,8 @@ function showSurprise() {
   changeActivity("search");
 }
 
+// Render the local catalog even when an embedded preview disallows native form submission.
+$("#search-form button[type=submit]").addEventListener("click", submitSearch);
 searchForm.addEventListener("submit", submitSearch);
 searchForm.addEventListener("invalid", event => {
   formMessage.textContent = event.target.validationMessage;
@@ -356,6 +364,15 @@ $(".skip").addEventListener("click", event => {
   event.preventDefault();
   $("#main-content").focus();
 });
+// Fragment links in an inline preview otherwise resolve against the embedding page.
+if (window.location.href?.startsWith("about:srcdoc")) {
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    window.location.hash = link.hash;
+  });
+}
 window.addEventListener("hashchange", renderPage);
 renderHeroStats();
 renderCollections();

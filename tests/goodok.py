@@ -190,6 +190,53 @@ def check_contrast(browser, url):
         page.close()
 
 
+def check_embedded_catalog(browser, url):
+    page = browser.new_page(locale="ru-RU", reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.clock.set_fixed_time("2026-12-06T09:00:00Z")
+        page.goto(url)
+        page.set_content('<iframe title="Goodok" sandbox="allow-scripts" width="950" height="720"></iframe>')
+        page.locator("iframe").evaluate("(el, html) => { el.srcdoc = html; }", (ROOT / "index.html").read_text())
+        preview = page.frame_locator("iframe")
+        preview.locator('header a[href="#search"]').click()
+        cards = preview.locator("#results-grid .card")
+        count = preview.locator("#result-count")
+        find = preview.get_by_role("button", name="Найти занятия", exact=True)
+        expect(cards).to_have_count(9)
+        preview.locator("#category").select_option("Спорт")
+        preview.locator("#location").select_option("Западный")
+        expect(cards).to_have_count(9)
+        find.click()
+        expect(count).to_have_text("2 варианта")
+        assert cards.evaluate_all("cs => cs.map(c => c.dataset.id)") == ["2", "7"]
+        preview.locator("#date").fill("2026-12-10")
+        preview.locator("#trial-only").check()
+        budget = preview.locator("#max-price")
+        budget.fill("1200")
+        expect(cards).to_have_count(2)
+        budget.press("Enter")
+        expect(cards).to_have_count(1)
+        expect(cards.locator("h3")).to_have_text("Йога для начинающих")
+        budget.fill("-1")
+        find.click()
+        expect(preview.locator("#form-message")).to_be_visible()
+        expect(cards).to_have_count(1)
+        budget.fill("1199")
+        find.click()
+        expect(cards).to_have_count(0)
+        expect(count).to_have_text("0 вариантов")
+        expect(preview.locator("#results-grid")).to_contain_text("Подходящих занятий нет")
+        # Every successful activation counts once, including Enter.
+        preview.locator('footer a[href="#metrics"]').click()
+        search_metric = preview.locator(".metric").filter(has_text="Поисковых действий")
+        expect(search_metric.locator(".metric-value")).to_have_text("3")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"), args=["--no-sandbox"])
@@ -200,6 +247,8 @@ def main():
                 run(browser,url,server)
                 print(("SQLite" if server else "Static") + " profile and collections: PASS",flush=True)
                 if not server:
+                    check_embedded_catalog(browser, url)
+                    print("Embedded catalog search, keyboard and validation: PASS", flush=True)
                     check_contrast(browser, url)
                     print("Dark surfaces and system contrast palettes: PASS", flush=True)
                     page = browser.new_page()

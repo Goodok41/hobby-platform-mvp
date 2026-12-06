@@ -16,6 +16,7 @@ function start(storage = {}, day = '2026-12-06') {
       if (!elements[selector]) elements[selector] = {
         value: '', checked: false, textContent: '', innerHTML: '', listeners: {},
         addEventListener(type, callback) { this.listeners[type] = callback; },
+        reportValidity() { return true; },
         reset() {
           ['category', 'location', 'date', 'max-price'].forEach(id => { document.querySelector('#' + id).value = ''; });
           document.querySelector('#trial-only').checked = false;
