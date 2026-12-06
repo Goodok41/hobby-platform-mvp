@@ -1,14 +1,14 @@
 const activities = [
   { id: 1, venue: "Гончарная мастерская", workshop: true, title: "Керамика для начинающих", category: "Творчество", location: "Центральный", format: "Очно", date: "2026-12-05", time: "12:00", price: 2400, trial: true, description: "Слепите первую чашку под руководством мастера." },
-  { id: 2, venue: "Падел-корт", title: "Падел: первое знакомство", category: "Спорт", location: "Западный", format: "Очно", date: "2026-12-06", time: "11:00", price: 1800, trial: true, description: "Групповая тренировка для тех, кто впервые держит ракетку." },
+  { id: 2, surpriseReason: "В паделе мяч можно вернуть в игру после отскока от стены корта.", venue: "Падел-корт", title: "Падел: первое знакомство", category: "Спорт", location: "Западный", format: "Очно", date: "2026-12-06", time: "11:00", price: 1800, trial: true, description: "Групповая тренировка для тех, кто впервые держит ракетку." },
   { id: 3, venue: "Видеовстреча клуба", title: "Разговорный английский", category: "Языки", location: "Онлайн", format: "Онлайн", date: "2026-12-06", time: "19:00", price: 900, trial: false, description: "Практика речи в небольшой группе с преподавателем." },
   { id: 4, venue: "Студия современного танца", title: "Танцы: contemporary", category: "Танцы", location: "Северный", format: "Очно", date: "2026-12-07", time: "20:00", price: 1500, trial: true, description: "Мягкое занятие для знакомства с современной хореографией." },
   { id: 5, venue: "Гитарная студия", title: "Гитара с нуля", category: "Музыка", location: "Центральный", format: "Очно", date: "2026-12-08", time: "18:30", price: 2200, trial: false, description: "Освойте первые аккорды и сыграйте простую песню." },
-  { id: 6, venue: "Кулинарная мастерская", workshop: true, title: "Паста своими руками", category: "Кулинария", location: "Центральный", format: "Очно", date: "2026-12-09", time: "19:00", price: 2900, trial: false, description: "Приготовьте свежую пасту и поужинайте результатом." },
+  { id: 6, surpriseReason: "Здесь вы сами приготовите свежую пасту для своего ужина.", venue: "Кулинарная мастерская", workshop: true, title: "Паста своими руками", category: "Кулинария", location: "Центральный", format: "Очно", date: "2026-12-09", time: "19:00", price: 2900, trial: false, description: "Приготовьте свежую пасту и поужинайте результатом." },
   { id: 7, venue: "Зал йоги", title: "Йога для начинающих", category: "Спорт", location: "Западный", format: "Очно", date: "2026-12-10", time: "08:30", price: 1200, trial: true, description: "Спокойная практика для знакомства с основами йоги." },
-  { id: 8, venue: "Арт-мастерская", workshop: true, title: "Акварельный скетчинг", category: "Творчество", location: "Северный", format: "Очно", date: "2026-12-11", time: "15:00", price: 1700, trial: true, description: "Создайте городской скетч акварелью с преподавателем." },
+  { id: 8, surpriseReason: "Попробуйте передать характер города несколькими акварельными штрихами.", venue: "Арт-мастерская", workshop: true, title: "Акварельный скетчинг", category: "Творчество", location: "Северный", format: "Очно", date: "2026-12-11", time: "15:00", price: 1700, trial: true, description: "Создайте городской скетч акварелью с преподавателем." },
   { id: 9, venue: "Онлайн-фотошкола", workshop: true, title: "Основы фотографии", category: "Творчество", location: "Онлайн", format: "Онлайн", date: "2026-12-12", time: "13:00", price: 1300, trial: false, description: "Разберитесь с композицией и настройками камеры." },
-  { id: 10, venue: "Танцевальный зал", title: "Социальные латиноамериканские танцы", category: "Танцы", location: "Центральный", format: "Очно", date: "2026-12-13", time: "17:00", price: 1600, trial: true, description: "Первый шаг в salsa и bachata в дружелюбной группе." }
+  { id: 10, surpriseReason: "За одно занятие вы попробуете два танца — сальсу и бачату.", venue: "Танцевальный зал", title: "Социальные латиноамериканские танцы", category: "Танцы", location: "Центральный", format: "Очно", date: "2026-12-13", time: "17:00", price: 1600, trial: true, description: "Первый шаг в salsa и bachata в дружелюбной группе." }
 ];
 
 function readStoredValue(key, fallback, validate) {
@@ -60,10 +60,7 @@ const resultsGrid = $("#results-grid");
 const savedGrid = $("#saved-grid");
 
 function renderHeroStats() {
-  const activityCount = activities.length;
-  const trialCount = activities.filter((activity) => activity.trial).length;
   const minPrice = Math.min(...activities.map((activity) => activity.price));
-  $("#search-catalog-count").textContent = `${activityCount} занятий · ${trialCount} пробных`;
   $("#hero-copy").textContent = `Мастер-классы и пробные занятия в Москве — очно и онлайн. От ${minPrice.toLocaleString("ru-RU")} ₽ за занятие.`;
 }
 
@@ -74,6 +71,7 @@ function formatDate(value) {
 function card(activity) {
   const isSaved = state.saved.includes(activity.id);
   const isBooked = state.bookings.includes(activity.id);
+  const past = activity.date < getTodayISO();
   return `<article class="card" data-id="${activity.id}">
     <span class="card-tag">${activity.category}</span>
     <h3>${activity.title}</h3>
@@ -87,7 +85,7 @@ function card(activity) {
       <span class="price">${activity.price.toLocaleString("ru-RU")} ₽</span>
       <div class="card-actions">
         <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
-        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button">${isBooked ? "Отменить запись" : "Записаться"}</button>
+        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Отменить запись" : past ? "Занятие прошло" : "Записаться"}</button>
       </div>
     </div>
   </article>`;
@@ -116,8 +114,13 @@ function resultWord(count) {
   return "вариантов";
 }
 function renderResults(items) {
-  $("#result-count").textContent = `${items.length} ${resultWord(items.length)}`;
-  resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : '<div class="empty">Подходящих занятий на сегодня и позже не найдено. Попробуйте изменить условия поиска.</div>';
+  const count = `${items.length} ${resultWord(items.length)}`;
+  $("#search-catalog-count").textContent = showingSurprise ? "Идея из каталога" : count;
+  $("#result-count").textContent = count;
+  let emptyMessage = "Подходящих занятий нет. Попробуйте изменить условия поиска или нажмите «Удиви меня».";
+  if (filterError) emptyMessage = "Чтобы увидеть подходящие занятия, исправьте фильтры.";
+  else if (!items.length && !upcomingActivities().length) emptyMessage = "В учебном расписании пока нет новых дат. Нажмите «Удиви меня», чтобы посмотреть идеи из каталога.";
+  resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : `<div class="empty">${emptyMessage}</div>`;
 }
 
 function renderSaved() {
@@ -190,54 +193,97 @@ function changeActivity(kind, id, add, success) {
 }
 
 let currentResults = upcomingActivities();
-let lastSurpriseId = null;
-$("#search-form").addEventListener("submit", (event) => {
-  event.preventDefault();
+const searchForm = $("#search-form");
+let showingSurprise = false;
+let filterError = "";
+const seenSuggestions = new Set();
+let lastSuggestionId = null;
+
+function setResults(items, suggestion = null) {
+  currentResults = items;
+  showingSurprise = Boolean(suggestion);
+  $("#results-title").textContent = showingSurprise ? "Идея из всего каталога" : "Подходящие занятия";
+  $("#surprise-note").textContent = suggestion?.surpriseReason || "";
+  $("#surprise-note").hidden = !showingSurprise;
+  $("#surprise-actions").hidden = !showingSurprise;
+  $("#sort-controls").hidden = showingSurprise;
+  $("#form-message").textContent = filterError;
+  renderResults(items);
+}
+
+function applyFilters() {
   const category = $("#category").value;
   const location = $("#location").value;
   const date = $("#date").value;
+  const price = $("#max-price");
+  const maxPrice = price.value === "" ? Infinity : Number(price.value);
   const trialOnly = $("#trial-only").checked;
-  const maxPriceValue = $("#max-price").value.trim();
-  const maxPrice = maxPriceValue === "" ? Infinity : Number(maxPriceValue);
-  const message = $("#form-message");
-  const allowedCategories = ["Спорт", "Танцы", "Музыка", "Творчество", "Кулинария", "Языки"];
-  const allowedLocations = ["Центральный", "Северный", "Западный", "Онлайн"];
-  if ((category && !allowedCategories.includes(category)) || (location && !allowedLocations.includes(location)) || (date && !isValidISODate(date)) || (maxPriceValue !== "" && (!Number.isFinite(maxPrice) || maxPrice < 0))) {
-    message.textContent = "Проверьте фильтры: выберите значение из списка, корректную дату и неотрицательную максимальную стоимость.";
-    return;
+  filterError = "";
+  if (price.validity?.badInput || (price.value !== "" && (!Number.isFinite(maxPrice) || maxPrice < 0))) {
+    filterError = "Введите корректную максимальную цену — ноль или больше.";
+  } else if ($("#date").validity?.badInput || (date && !isValidISODate(date))) {
+    filterError = "Проверьте фильтры. Укажите полную дату.";
+  } else if ((category && !activities.some(a => a.category === category)) || (location && !activities.some(a => a.location === location))) {
+    filterError = "Проверьте фильтры. Выберите направление и район из списка.";
   }
-  const matches = upcomingActivities().filter((activity) =>
+  const matches = filterError ? [] : upcomingActivities().filter(activity =>
     (!category || activity.category === category)
-    && (!location || activity.location === location || activity.format === location)
+    && (!location || activity.location === location)
     && (!date || activity.date >= date)
     && activity.price <= maxPrice
     && (!trialOnly || activity.trial)
   );
-  message.textContent = "";
-  if (event.submitter?.id === "surprise-button") {
-    const alternatives = matches.filter((activity) => activity.id !== lastSurpriseId);
-    const candidates = alternatives.length ? alternatives : matches;
-    const selected = candidates[Math.floor(Math.random() * candidates.length)];
-    currentResults = selected ? [selected] : [];
-    if (selected) lastSurpriseId = selected.id;
-    if (matches.length === 1) {
-      message.textContent = "По этим параметрам подходит только одно занятие. Измените условия поиска, чтобы получить другой вариант.";
-    }
-  } else {
-    currentResults = matches;
+  setResults(matches);
+}
+
+function goToResults() {
+  $("#results-title").focus({preventScroll: true});
+  $("#results").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function showSurprise() {
+  const ideas = activities.filter(activity => activity.surpriseReason);
+  const today = getTodayISO();
+  const upcoming = ideas.filter(activity => activity.date >= today);
+  const pool = upcoming.length ? upcoming : ideas;
+  let choices = pool.filter(activity => !seenSuggestions.has(activity.id));
+  if (!choices.length) {
+    seenSuggestions.clear();
+    choices = pool.filter(activity => activity.id !== lastSuggestionId || pool.length === 1);
   }
-  renderResults(currentResults);
+  if (!choices.length) return;
+  const selected = choices[Math.floor(Math.random() * choices.length)];
+  seenSuggestions.add(selected.id);
+  lastSuggestionId = selected.id;
+  filterError = "";
+  setResults([selected], selected);
+  $("#next-surprise").hidden = pool.length === 1;
+  goToResults();
   changeActivity("search");
-  $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+searchForm.addEventListener("change", applyFilters);
+searchForm.addEventListener("input", event => {
+  if (event.target.type === "number" || event.target.type === "date") applyFilters();
+});
+searchForm.addEventListener("submit", event => {
+  event.preventDefault();
+  applyFilters();
+  if (filterError) return;
+  goToResults();
+  changeActivity("search");
+});
+$("#surprise-button").addEventListener("click", showSurprise);
+$("#next-surprise").addEventListener("click", showSurprise);
+$("#back-to-results").addEventListener("click", () => {
+  applyFilters();
+  goToResults();
 });
 $("#reset-filters").addEventListener("click", () => {
-  $("#search-form").reset();
-  $("#form-message").textContent = "";
-  lastSurpriseId = null;
-  currentResults = upcomingActivities();
-  renderResults(currentResults);
+  searchForm.reset();
+  $("#sort-order").value = "default";
+  applyFilters();
 });
-
 $("#sort-order").addEventListener("change", () => renderResults(currentResults));
 
 document.addEventListener("click", (event) => {
