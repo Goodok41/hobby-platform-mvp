@@ -16,6 +16,24 @@ frame.onload = async () => {
   try {
     get('reset-metrics').click();
     assert(ids().length === 9 && !ids().includes('1'), 'Initial catalog excludes past activities');
+    assert(get('hero-activity-count').textContent === '10', 'Hero activity count comes from activities');
+    assert(get('hero-trial-count').textContent === '6', 'Hero trial count comes from activities');
+    assert(get('hero-min-price').textContent === 'от 900 ₽', 'Hero minimum price comes from activities');
+    assert(get('hero-copy').textContent.includes('Москва') && get('hero-copy').textContent.includes('очно') && get('hero-copy').textContent.includes('онлайн'), 'Hero copy explains location and formats');
+    assert(doc.querySelector('meta[name="description"]') && doc.querySelector('meta[property="og:title"]') && doc.querySelector('meta[property="og:description"]') && doc.querySelector('meta[name="theme-color"]'), 'SEO and Open Graph metadata');
+    assert(doc.querySelector('a[href="#search"]').textContent.includes('Подобрать занятие') && doc.querySelector('a[href="#how-it-works"]'), 'Hero CTAs are keyboard-accessible links');
+    assert([...doc.querySelectorAll('.quick-category')].length === 6 && [...doc.querySelectorAll('.quick-category')].every(button => button.tagName === 'BUTTON' && button.tabIndex >= 0), 'Six keyboard-accessible quick category buttons');
+    get('quick-categories').querySelector('[data-category="Музыка"]').click();
+    assert(get('category').value === 'Музыка' && ids().join() === '5', 'Quick category uses existing search flow');
+    get('search-form').reset();
+    search();
+    get('how-it-works').scrollIntoView();
+    assert(get('how-it-works').querySelectorAll('.step-card').length === 3, 'How it works has three steps');
+    doc.querySelector('a[href="#how-it-works"]').click();
+    assert(frame.contentWindow.location.hash === '#how-it-works', 'How it works hero CTA navigates to section');
+    doc.querySelector('a[href="#search"]').click();
+    assert(frame.contentWindow.location.hash === '#search', 'Search hero CTA navigates to search');
+
     const buttons = doc.querySelectorAll('.search-actions button');
     assert(buttons[0].getBoundingClientRect().top === buttons[1].getBoundingClientRect().top, 'Desktop buttons adjacent');
     surprise();
@@ -91,12 +109,12 @@ frame.onload = async () => {
     search();
     sort('default');
     assert(ids().length === 9, 'Restore catalog');
-    for (const width of [850, 600, 375, 320]) {
+    for (const width of [1200, 850, 768, 600, 375, 320]) {
       frame.style.width = width + 'px';
       await new Promise(resolve => setTimeout(resolve, 50));
       assert(doc.documentElement.scrollWidth <= width, 'Page overflow at ' + width);
       assert(get('search-form').scrollWidth <= get('search-form').clientWidth, 'Search form overflow at ' + width);
-      for (const button of buttons) {
+      for (const button of [...buttons, ...doc.querySelectorAll('.hero-actions .button, .quick-category')]) {
         const rect = button.getBoundingClientRect();
         assert(rect.left >= 0 && rect.right <= width, 'Button outside viewport at ' + width);
       }
