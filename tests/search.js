@@ -17,7 +17,7 @@ function start(storage = {}, day = '2026-12-06') {
         value: '', checked: false, textContent: '', innerHTML: '', listeners: {},
         addEventListener(type, callback) { this.listeners[type] = callback; },
         reset() {
-          ['category', 'location', 'date', 'max-price', 'sort-order'].forEach(id => { document.querySelector('#' + id).value = id === 'sort-order' ? 'default' : ''; });
+          ['category', 'location', 'date', 'max-price'].forEach(id => { document.querySelector('#' + id).value = ''; });
           document.querySelector('#trial-only').checked = false;
         },
         focus() {}, scrollIntoView() {}, classList: { add() {}, remove() {} }
@@ -112,14 +112,14 @@ assert(app.state.searches === beforeInvalid, 'Invalid select value is rejected')
 app.filters({});
 app.element('trial-only').checked = true;
 app.element('reset-filters').listeners.click();
-assert(app.element('trial-only').checked === false && app.element('date').value === '' && app.results().length === 9, 'Reset clears all filters and restores upcoming catalog');
+assert(app.element('trial-only').checked === false && app.element('date').value === '' && app.results().map(x => x.id).join() === '7,8,9,10', 'Reset clears all filters and keeps last search');
 app.filters();
 app.search();
 assert(app.results().length === 9, 'Normal empty search restores future catalog');
 app.filters({ 'max-price': '-1' });
 const searches = app.state.searches;
 app.search();
-assert(app.results().length === 0 && app.state.searches === searches, 'Invalid budget clears stale results and does not count');
+assert(app.results().length === 9 && app.state.searches === searches, 'Invalid budget preserves results and does not count');
 assert(app.element('form-message').textContent.includes('корректную'), 'Invalid budget message');
 app.element('reset-metrics').listeners.click();
 assert(app.state.searches === 0 && app.state.saved.length === 0 && app.state.bookings.length === 0, 'Reset unchanged');

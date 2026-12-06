@@ -118,8 +118,7 @@ function renderResults(items) {
   $("#search-catalog-count").textContent = showingSurprise ? "Идея из каталога" : count;
   $("#result-count").textContent = count;
   let emptyMessage = "Подходящих занятий нет. Попробуйте изменить условия поиска или нажмите «Удиви меня».";
-  if (filterError) emptyMessage = "Чтобы увидеть подходящие занятия, исправьте фильтры.";
-  else if (!items.length && !upcomingActivities().length) emptyMessage = "В учебном расписании пока нет новых дат. Нажмите «Удиви меня», чтобы посмотреть идеи из каталога.";
+  if (!items.length && !upcomingActivities().length) emptyMessage = "В учебном расписании пока нет новых дат. Нажмите «Удиви меня», чтобы посмотреть идеи из каталога.";
   resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : `<div class="empty">${emptyMessage}</div>`;
 }
 
@@ -192,10 +191,11 @@ function changeActivity(kind, id, add, success) {
   if (success) toast(success);
 }
 
-let currentResults = upcomingActivities();
+let lastSearchResults = upcomingActivities();
+let currentResults = lastSearchResults;
 const searchForm = $("#search-form");
 let showingSurprise = false;
-let filterError = "";
+const formMessage = $("#form-message");
 const seenSuggestions = new Set();
 let lastSuggestionId = null;
 
@@ -207,33 +207,40 @@ function setResults(items, suggestion = null) {
   $("#surprise-note").hidden = !showingSurprise;
   $("#surprise-actions").hidden = !showingSurprise;
   $("#sort-controls").hidden = showingSurprise;
-  $("#form-message").textContent = filterError;
+  formMessage.textContent = "";
   renderResults(items);
 }
 
-function applyFilters() {
+function submitSearch(event) {
+  event.preventDefault();
   const category = $("#category").value;
   const location = $("#location").value;
   const date = $("#date").value;
   const price = $("#max-price");
   const maxPrice = price.value === "" ? Infinity : Number(price.value);
   const trialOnly = $("#trial-only").checked;
-  filterError = "";
+  let error = "";
   if (price.validity?.badInput || (price.value !== "" && (!Number.isFinite(maxPrice) || maxPrice < 0))) {
-    filterError = "Введите корректную максимальную цену — ноль или больше.";
+    error = "Введите корректную максимальную цену — ноль или больше.";
   } else if ($("#date").validity?.badInput || (date && !isValidISODate(date))) {
-    filterError = "Проверьте фильтры. Укажите полную дату.";
+    error = "Проверьте фильтры. Укажите полную дату.";
   } else if ((category && !activities.some(a => a.category === category)) || (location && !activities.some(a => a.location === location))) {
-    filterError = "Проверьте фильтры. Выберите направление и район из списка.";
+    error = "Проверьте фильтры. Выберите направление и район из списка.";
   }
-  const matches = filterError ? [] : upcomingActivities().filter(activity =>
+  if (error) {
+    formMessage.textContent = error;
+    return;
+  }
+  lastSearchResults = upcomingActivities().filter(activity =>
     (!category || activity.category === category)
     && (!location || activity.location === location)
     && (!date || activity.date >= date)
     && activity.price <= maxPrice
     && (!trialOnly || activity.trial)
   );
-  setResults(matches);
+  setResults(lastSearchResults);
+  goToResults();
+  changeActivity("search");
 }
 
 function goToResults() {
@@ -255,34 +262,26 @@ function showSurprise() {
   const selected = choices[Math.floor(Math.random() * choices.length)];
   seenSuggestions.add(selected.id);
   lastSuggestionId = selected.id;
-  filterError = "";
   setResults([selected], selected);
   $("#next-surprise").hidden = pool.length === 1;
   goToResults();
   changeActivity("search");
 }
 
-searchForm.addEventListener("change", applyFilters);
-searchForm.addEventListener("input", event => {
-  if (event.target.type === "number" || event.target.type === "date") applyFilters();
-});
-searchForm.addEventListener("submit", event => {
-  event.preventDefault();
-  applyFilters();
-  if (filterError) return;
-  goToResults();
-  changeActivity("search");
-});
+searchForm.addEventListener("submit", submitSearch);
+searchForm.addEventListener("invalid", event => {
+  formMessage.textContent = event.target.validationMessage;
+}, true);
+searchForm.addEventListener("input", () => { formMessage.textContent = ""; });
 $("#surprise-button").addEventListener("click", showSurprise);
 $("#next-surprise").addEventListener("click", showSurprise);
 $("#back-to-results").addEventListener("click", () => {
-  applyFilters();
+  setResults(lastSearchResults);
   goToResults();
 });
 $("#reset-filters").addEventListener("click", () => {
   searchForm.reset();
-  $("#sort-order").value = "default";
-  applyFilters();
+  formMessage.textContent = "";
 });
 $("#sort-order").addEventListener("change", () => renderResults(currentResults));
 
