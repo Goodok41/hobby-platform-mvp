@@ -63,8 +63,8 @@ function renderHeroStats() {
   const activityCount = activities.length;
   const trialCount = activities.filter((activity) => activity.trial).length;
   const minPrice = Math.min(...activities.map((activity) => activity.price));
-  $("#search-catalog-count").textContent = `${activityCount} занятий в каталоге`;
-  $("#hero-copy").textContent = `Выбирайте пробные и обычные занятия в Москве — очно или онлайн. В каталоге ${trialCount} пробных вариантов, цены начинаются от ${minPrice.toLocaleString("ru-RU")} ₽.`;
+  $("#search-catalog-count").textContent = `${activityCount} занятий · ${trialCount} пробных`;
+  $("#hero-copy").textContent = `Мастер-классы и пробные занятия в Москве — очно и онлайн. От ${minPrice.toLocaleString("ru-RU")} ₽ за занятие.`;
 }
 
 function formatDate(value) {
