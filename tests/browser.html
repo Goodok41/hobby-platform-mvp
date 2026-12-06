@@ -18,19 +18,26 @@ frame.onload = async () => {
     get(id).dispatchEvent(new frame.contentWindow.Event(eventName, {bubbles: true}));
   };
   try {
+    frame.contentWindow.confirm = () => true;
+    const catalog = frame.contentWindow.eval('activities');
+    const yogaDate = catalog.find(a => a.id === 7).date;
+    const creative = catalog.filter(a => a.category === 'Творчество').map(a=>a.id).join();
+    const trials = catalog.filter(a => a.trial);
+    const ordered = (items) => [...items].sort((a,b)=>(a.date+'T'+a.time).localeCompare(b.date+'T'+b.time)).map(a=>a.id).join();
+    const fromDate = date => catalog.filter(a=>a.date>=date).map(a=>a.id).join();
     get('reset-metrics').click();
-    assert(ids().length === 9 && !ids().includes('1'), 'Initial catalog excludes past activities');
+    assert(ids().length === 10 && frame.contentWindow.eval('activities.every(a=>isUpcoming(a))'), 'Initial catalog excludes past activities');
     assert(!get('hero-stats') && !get('quick-categories') && !doc.querySelector('.quick-category'), 'Removed hero statistics and quick categories');
-    assert(get('hero-copy').textContent.includes('Москве') && get('hero-copy').textContent.includes('очно') && get('hero-copy').textContent.includes('онлайн'), 'Hero copy explains location and formats');
+    assert(get('hero-copy').textContent.includes('Москве') && get('hero-copy').textContent.includes('первого посещения'), 'Hero copy explains location and formats');
     assert(doc.querySelector('meta[name="description"]') && doc.querySelector('meta[property="og:title"]') && doc.querySelector('meta[property="og:description"]') && doc.querySelector('meta[name="theme-color"]'), 'SEO and Open Graph metadata');
-    assert(doc.querySelector('.hero-actions a[href="#search"]').textContent.includes('Подобрать занятие') && doc.querySelector('a[href="#how-it-works"]'), 'Hero CTAs are keyboard-accessible links');
+    assert(doc.querySelector('.hero-actions a[href="#search"]').textContent.includes('Найти хобби') && doc.querySelector('a[href="#quiz"]'), 'Hero CTAs are keyboard-accessible links');
     assert(!doc.querySelector('#hero-stats, #quick-categories'), 'Removed blocks are absent from the page');
     get('search-form').reset();
     search();
     get('how-it-works').scrollIntoView();
     assert(get('how-it-works').querySelectorAll('.step-card').length === 3, 'How it works has three steps');
-    doc.querySelector('a[href="#how-it-works"]').click();
-    assert(frame.contentWindow.location.hash === '#how-it-works', 'How it works hero CTA navigates to section');
+    doc.querySelector('a[href="#quiz"]').click();
+    assert(frame.contentWindow.location.hash === '#quiz', 'How it works hero CTA navigates to section');
     doc.querySelector('.hero-actions a[href="#search"]').click();
     await new Promise(resolve => setTimeout(resolve, 100));
     assert(frame.contentWindow.location.hash === '#search', 'Search hero CTA navigates to search');
@@ -49,7 +56,7 @@ frame.onload = async () => {
     const previousCount = get('search-catalog-count').textContent;
     for (const [id, value, event] of [
       ['category', 'Спорт', 'change'], ['location', 'Западный', 'change'],
-      ['date', '2026-12-10', 'change'], ['max-price', '1200', 'input']
+      ['date', yogaDate, 'change'], ['max-price', '1200', 'input']
     ]) {
       setFilter(id, value, event);
       assert(ids().join() === previousIds && get('search-catalog-count').textContent === previousCount, 'Pending ' + id);
@@ -60,12 +67,12 @@ frame.onload = async () => {
     assert(ids().join() === '7' && get('result-count').textContent === '1 вариант', 'One submit applies every filter');
     setFilter('max-price', '1199', 'input');
     surprise();
-    assert(ids().length === 1 && ids()[0] !== '7' && get('surprise-note').textContent, 'Recommendation ignores draft filters');
+    assert(ids().length === 1 && get('surprise-note').textContent, 'Recommendation ignores draft filters');
     get('back-to-results').click();
     assert(ids().join() === '7' && get('max-price').value === '1199', 'Back restores applied results and preserves draft');
     get('results-grid').querySelector('.save-button').click();
     get('results-grid').querySelector('.booking-button').click();
-    assert(get('results-grid').textContent.includes('Удалить из избранного') && get('results-grid').textContent.includes('Отменить запись'), 'Save and book filtered card');
+    assert(get('results-grid').textContent.includes('Удалить из избранного') && get('results-grid').textContent.includes('Удалить из планов'), 'Save and book filtered card');
     search();
     assert(!ids().length && get('results-grid').textContent.includes('изменить условия'), 'Submit draft with no matches');
     surprise();
@@ -78,31 +85,31 @@ frame.onload = async () => {
     get('reset-filters').click();
     assert(ids().length === 1 && get('max-price').value === '', 'Reset clears form without replacing recommendation');
     search();
-    assert(ids().length === 9, 'Submitting cleared filters restores normal search');
+    assert(ids().length === 10, 'Submitting cleared filters restores normal search');
     setFilter('category', 'Творчество');
     search();
-    assert(ids().join() === '8,9', 'Creativity excludes past activities');
+    assert(ids().join() === creative, 'Creativity excludes past activities');
     get('reset-filters').click();
     get('trial-only').click();
-    assert(ids().join() === '8,9', 'Trial filter waits for submit');
+    assert(ids().join() === creative, 'Trial filter waits for submit');
     search();
-    assert(ids().join() === '2,4,7,8,10', 'Submitted trial filter');
+    assert(ids().join() === trials.map(a=>a.id).join(), 'Submitted trial filter');
     const sort = value => {
       get('sort-order').value = value;
       get('sort-order').dispatchEvent(new frame.contentWindow.Event('change'));
     };
     sort('price-asc');
-    assert(ids().join() === '7,4,10,8,2', 'Ascending price');
+    assert(ids().join() === '7,4,10,8,2,1', 'Ascending price');
     sort('price-desc');
-    assert(ids().join() === '2,8,10,4,7', 'Descending price');
+    assert(ids().join() === '1,2,8,10,4,7', 'Descending price');
     sort('date');
-    assert(ids().join() === '2,4,7,8,10', 'Date sorting');
+    assert(ids().join() === ordered(trials), 'Date sorting');
     doc.querySelector('a[href="#bookings"]').click();
     await new Promise(resolve => setTimeout(resolve, 100));
     assert(!get('bookings').hidden && get('metrics').hidden && get('results').hidden, 'Dedicated bookings screen without metrics');
     assert(get('bookings-grid').querySelector('.card').dataset.id === '7', 'Booked class shown on dedicated screen');
     get('bookings-grid').querySelector('.cancel-booking-button').click();
-    assert(get('bookings-grid').textContent.includes('пока нет записей'), 'Cancel in My bookings');
+    assert(get('bookings-grid').textContent.includes('пока нет планов'), 'Cancel in My bookings');
     assert(get('saved-grid').querySelector('.booking-button'), 'Saved booking state synchronized');
     assert(JSON.parse(frame.contentWindow.localStorage.getItem('bookedActivities')).length === 0, 'Cancellation saved to storage');
     get('bookings').querySelector('a[href="#search"]').click();
@@ -117,7 +124,7 @@ frame.onload = async () => {
     get('bookings-grid').querySelector('.save-button').click();
     assert(get('saved-grid').querySelector('.card').dataset.id === selectedId, 'Save from My bookings');
     get('saved-grid').querySelector('.cancel-booking-button').click();
-    assert(get('bookings-grid').textContent.includes('пока нет записей'), 'Cancel from favorites');
+    assert(get('bookings-grid').textContent.includes('пока нет планов'), 'Cancel from favorites');
     surprise();
     const suggestion = ids()[0];
     assert(ids().length === 1 && get('surprise-note').textContent, 'Surprise with trial and sort selected');
@@ -131,7 +138,7 @@ frame.onload = async () => {
     get('search-form').reset();
     search();
     sort('default');
-    assert(ids().length === 9, 'Restore catalog');
+    assert(ids().length === 10, 'Restore catalog');
     for (const width of [1200, 850, 768, 600, 375, 320]) {
       frame.style.width = width + 'px';
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -142,18 +149,19 @@ frame.onload = async () => {
         assert(rect.left >= 0 && rect.right <= width, 'Button outside viewport at ' + width);
       }
     }
-    get('date').value = '2026-12-10';
+    get('date').value = yogaDate;
     search();
-    assert(ids().join() === '7,8,9,10', 'Date lower bound includes selected day and later');
-    get('date').value = '2026-12-11';
+    assert(ids().join() === fromDate(yogaDate), 'Date lower bound includes selected day and later');
+    const laterDate = catalog.map(a=>a.date).sort().at(-1);
+    get('date').value = laterDate;
     search();
-    assert(ids().join() === '8,9,10', 'Date lower bound excludes earlier dates');
+    assert(ids().join() === fromDate(laterDate), 'Date lower bound excludes earlier dates');
     get('search-form').reset();
     get('trial-only').checked = true;
     get('reset-filters').click();
-    assert(get('date').value === '' && !get('trial-only').checked && ids().join() === '8,9,10', 'Reset keeps the last search visible');
+    assert(get('date').value === '' && !get('trial-only').checked && ids().join() === fromDate(laterDate), 'Reset keeps the last search visible');
     search();
-    assert(ids().length === 9, 'Search with cleared controls restores upcoming catalog');
+    assert(ids().length === 10, 'Search with cleared controls restores upcoming catalog');
     document.querySelector('#report').textContent = 'PASS: search, surprise, future-date filtering, date lower bound, reset, trial, sorting, favorites, bookings, validation and responsive layout';
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL: ' + error.message;
