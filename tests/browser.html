@@ -15,7 +15,7 @@ frame.onload = async () => {
   const search = () => doc.querySelector('.search-actions .primary').click();
   try {
     get('reset-metrics').click();
-    assert(ids().length === 10, 'Initial catalog');
+    assert(ids().length === 9 && !ids().includes('1'), 'Initial catalog excludes past activities');
     const buttons = doc.querySelectorAll('.search-actions button');
     assert(buttons[0].getBoundingClientRect().top === buttons[1].getBoundingClientRect().top, 'Desktop buttons adjacent');
     surprise();
@@ -44,14 +44,14 @@ frame.onload = async () => {
     assert(!get('max-price').validity.valid && ids().length === 0, 'Native validation');
     get('search-form').reset();
     search();
-    assert(ids().length === 10, 'Normal search restored');
+    assert(ids().length === 9, 'Normal search restored');
     get('category').value = 'Творчество';
     search();
     assert(ids().join() === '1,8,9', 'Normal category search');
     get('search-form').reset();
     get('trial-only').click();
     search();
-    assert(ids().join() === '1,2,4,7,8,10', 'Trial filter');
+    assert(ids().join() === '2,4,7,8,10', 'Trial filter excludes past activity');
     const sort = value => {
       get('sort-order').value = value;
       get('sort-order').dispatchEvent(new frame.contentWindow.Event('change'));
@@ -90,7 +90,7 @@ frame.onload = async () => {
     get('search-form').reset();
     search();
     sort('default');
-    assert(ids().length === 10, 'Restore catalog');
+    assert(ids().length === 9, 'Restore catalog');
     for (const width of [850, 600, 375, 320]) {
       frame.style.width = width + 'px';
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -101,7 +101,17 @@ frame.onload = async () => {
         assert(rect.left >= 0 && rect.right <= width, 'Button outside viewport at ' + width);
       }
     }
-    document.querySelector('#report').textContent = 'PASS: search, surprise, trial, sorting, favorites, bookings, validation and responsive layout';
+    get('date').value = '2026-12-10';
+    search();
+    assert(ids().join() === '7,8,9,10', 'Date lower bound includes selected day and later');
+    get('date').value = '2026-12-11';
+    search();
+    assert(ids().join() === '8,9,10', 'Date lower bound excludes earlier dates');
+    get('search-form').reset();
+    get('trial-only').checked = true;
+    get('reset-filters').click();
+    assert(get('date').value === '' && !get('trial-only').checked && ids().length === 9, 'Reset filters restores upcoming catalog');
+    document.querySelector('#report').textContent = 'PASS: search, surprise, future-date filtering, date lower bound, reset, trial, sorting, favorites, bookings, validation and responsive layout';
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL: ' + error.message;
   }
