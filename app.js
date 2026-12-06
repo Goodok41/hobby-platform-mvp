@@ -52,9 +52,6 @@ function renderHeroStats() {
   const activityCount = activities.length;
   const trialCount = activities.filter((activity) => activity.trial).length;
   const minPrice = Math.min(...activities.map((activity) => activity.price));
-  $("#hero-activity-count").textContent = activityCount;
-  $("#hero-trial-count").textContent = trialCount;
-  $("#hero-min-price").textContent = `от ${minPrice.toLocaleString("ru-RU")} ₽`;
   $("#search-catalog-count").textContent = `${activityCount} занятий в каталоге`;
   $("#hero-copy").textContent = `Выбирайте пробные и обычные занятия в Москве — очно или онлайн. В каталоге ${trialCount} пробных вариантов, цены начинаются от ${minPrice.toLocaleString("ru-RU")} ₽.`;
 }
@@ -242,12 +239,6 @@ $("#reset-filters").addEventListener("click", () => {
 $("#sort-order").addEventListener("change", () => renderResults(currentResults));
 
 document.addEventListener("click", (event) => {
-  const categoryButton = event.target.closest(".quick-category");
-  if (categoryButton) {
-    $("#category").value = categoryButton.dataset.category;
-    $("#search-form").requestSubmit();
-    return;
-  }
   const button = event.target.closest(".save-button");
   if (button) saveActivity(Number(button.dataset.id));
   const bookingButton = event.target.closest(".booking-button");
@@ -273,7 +264,7 @@ renderCollections();
 // «Мои записи» — отдельный экран; остальные ссылки возвращают общий каталог.
 function renderPage() {
   const showBookings = window.location.hash === "#bookings";
-  [".hero", "#hero-stats", "#quick-categories", "#search", "#results", "#how-it-works", "#saved", "#metrics"].forEach((selector) => {
+  [".hero", "#search", "#results", "#how-it-works", "#saved", "#metrics"].forEach((selector) => {
     $(selector).hidden = showBookings;
   });
   $("#bookings").hidden = !showBookings;
