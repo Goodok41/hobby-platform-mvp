@@ -3,7 +3,7 @@
 <title>Проверка поиска в браузере</title>
 <p>Запускайте на отдельном тестовом origin: проверка использует localStorage.</p>
 <pre id="report">RUNNING</pre>
-<iframe id="app" src="../index.html" style="width: 1200px; height: 900px"></iframe>
+<iframe id="app" src="../index.html#search" style="width: 1200px; height: 900px"></iframe>
 <script>
 const frame = document.querySelector('#app');
 frame.onload = async () => {
@@ -17,9 +17,9 @@ frame.onload = async () => {
     get('reset-metrics').click();
     assert(ids().length === 9 && !ids().includes('1'), 'Initial catalog excludes past activities');
     assert(!get('hero-stats') && !get('quick-categories') && !doc.querySelector('.quick-category'), 'Removed hero statistics and quick categories');
-    assert(get('hero-copy').textContent.includes('Москва') && get('hero-copy').textContent.includes('очно') && get('hero-copy').textContent.includes('онлайн'), 'Hero copy explains location and formats');
+    assert(get('hero-copy').textContent.includes('Москве') && get('hero-copy').textContent.includes('очно') && get('hero-copy').textContent.includes('онлайн'), 'Hero copy explains location and formats');
     assert(doc.querySelector('meta[name="description"]') && doc.querySelector('meta[property="og:title"]') && doc.querySelector('meta[property="og:description"]') && doc.querySelector('meta[name="theme-color"]'), 'SEO and Open Graph metadata');
-    assert(doc.querySelector('a[href="#search"]').textContent.includes('Подобрать занятие') && doc.querySelector('a[href="#how-it-works"]'), 'Hero CTAs are keyboard-accessible links');
+    assert(doc.querySelector('.hero-actions a[href="#search"]').textContent.includes('Подобрать занятие') && doc.querySelector('a[href="#how-it-works"]'), 'Hero CTAs are keyboard-accessible links');
     assert(!doc.querySelector('#hero-stats, #quick-categories'), 'Removed blocks are absent from the page');
     get('search-form').reset();
     search();
@@ -27,7 +27,8 @@ frame.onload = async () => {
     assert(get('how-it-works').querySelectorAll('.step-card').length === 3, 'How it works has three steps');
     doc.querySelector('a[href="#how-it-works"]').click();
     assert(frame.contentWindow.location.hash === '#how-it-works', 'How it works hero CTA navigates to section');
-    doc.querySelector('a[href="#search"]').click();
+    doc.querySelector('.hero-actions a[href="#search"]').click();
+    await new Promise(resolve => setTimeout(resolve, 100));
     assert(frame.contentWindow.location.hash === '#search', 'Search hero CTA navigates to search');
 
     const buttons = doc.querySelectorAll('.search-actions button');
