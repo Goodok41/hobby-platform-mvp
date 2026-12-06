@@ -26,6 +26,10 @@ def run(browser, url, server, database):
         return page.locator('#detail-body > .product-detail > .card')
 
     go('search')
+    expect(page.locator('#advanced-filters')).not_to_have_attribute('open','')
+    expect(page.locator('#query')).to_be_hidden()
+    page.locator('#advanced-filters summary').click()
+    expect(page.get_by_text('Время дня',exact=False).first).to_be_visible()
     # Exercise the shared Node harness in an actual JS engine if Node is unavailable locally.
     source = (ROOT / 'tests/search.js').read_text()
     harness = source[source.index('function harnessTests'):source.index('\nconst result=')]
@@ -34,12 +38,16 @@ def run(browser, url, server, database):
     assert result['status'] == 'PASS', result
     print('Integration harness:', result['count'], 'assertions', flush=True)
 
+    page.locator('#advanced-filters').evaluate("el=>el.open=true")
     page.locator('#query').fill('  РИСОВАНИЕ  ')
     page.locator('#search-form button[type=submit]').click()
     assert page.locator('#results-grid .card').evaluate_all('(cs)=>cs.map(c=>Number(c.dataset.id))') == [8,19]
+    page.locator('#advanced-filters').evaluate("el=>el.open=true")
     page.locator('#time-period').select_option('morning')
     page.locator('#weekends-only').check()
+    page.locator('#advanced-filters').evaluate("el=>el.open=true")
     page.locator('#trial-only').check()
+    page.locator('#advanced-filters').evaluate("el=>el.open=true")
     page.locator('#friend-only').check()
     page.locator('#format').select_option('Онлайн')
     page.locator('#max-price').fill('600')
@@ -56,6 +64,11 @@ def run(browser, url, server, database):
     # Simulate both Clipboard API responses; manual fallback must also work in catalog.
     page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copied=text}}})")
     detail_card().locator('.share-button').click()
+    expect(page.locator('#share-menu')).to_be_visible()
+    links=page.locator('#share-options a').evaluate_all('(links)=>links.map(a=>a.href)')
+    assert len(links)==4 and all('activity-19' in link for link in links),links
+    assert any(link.startswith('https://max.ru/:share?text=') for link in links)
+    page.locator('.copy-link-button').click()
     page.wait_for_function("window.copied && window.copied.endsWith('#activity-19')")
     copied = page.evaluate('window.copied')
     page.reload()
@@ -64,6 +77,7 @@ def run(browser, url, server, database):
     page.locator('#detail-back').click()
     page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}})")
     page.locator('#results-grid .card[data-id="19"] .share-button').click()
+    page.locator('.copy-link-button').click()
     expect(page.locator('#share-fallback')).to_be_visible()
     expect(page.locator('#share-url')).to_have_value(copied)
     page.keyboard.press('Escape')
@@ -77,8 +91,20 @@ def run(browser, url, server, database):
     page.reload()
     ready(page)
     expect(page.locator('#bookings-grid time')).to_have_attribute('datetime',chosen)
-    page.locator('#previous-month').click()
     expect(page.locator('#calendar-month')).to_contain_text('декабрь 2026')
+    entry=page.locator('.calendar-event[data-id="19"]')
+    expect(entry).to_contain_text('Рисование')
+    entry.hover()
+    expect(page.locator('#calendar-preview')).to_be_visible()
+    expect(page.locator('#calendar-preview time')).to_have_attribute('datetime',chosen)
+    page.locator('#calendar-preview').hover()
+    expect(page.locator('#calendar-preview')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#calendar-preview')).to_be_hidden()
+    entry.click()
+    expect(page.locator('#calendar-preview')).to_be_visible()
+    page.locator('#close-preview').click()
+    expect(page.locator('#calendar-preview')).to_be_hidden()
     page.locator('.calendar-day[data-date="2026-12-26"]').click()
     expect(page.locator('#bookings-grid .card')).to_have_count(1)
     page.locator('.calendar-day[data-date="2026-12-25"]').click()
@@ -88,9 +114,11 @@ def run(browser, url, server, database):
     for id in [1,2,3,4,5,6,7,1]:
         go('activity-' + str(id))
     assert page.evaluate('GoodokProduct.history(ownerKey())') == [1,7,6,5,4,3]
-    go('search')
+    go('top')
     page.reload()
     ready(page)
+    expect(page.locator('#recent')).to_be_visible()
+    assert page.evaluate("[...document.querySelectorAll('main > section')].filter(s=>!s.hidden).at(-1).id")=='recent'
     expect(page.locator('#recent-grid .card')).to_have_count(6)
     page.locator('#clear-history').click()
     page.reload()
@@ -166,6 +194,11 @@ def run(browser, url, server, database):
         for route in ['search','bookings','activity-19']:
             go(route)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (width,route)
+            if route=='bookings':
+                page.locator('.calendar-event').first.click()
+                expect(page.locator('#calendar-preview')).to_be_visible()
+                assert page.locator('#calendar-preview').evaluate('(el)=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight+1}')
+                page.locator('#close-preview').click()
     if os.environ.get('GOODOK_SCREENSHOTS'):
         page.set_viewport_size({'width':1200,'height':900})
         go('search')

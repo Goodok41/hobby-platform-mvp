@@ -212,6 +212,7 @@ def check_embedded_catalog(browser, url):
         expect(count).to_have_text("2 варианта")
         assert cards.evaluate_all("cs => cs.map(c => c.dataset.id)") == ["2", "7"]
         preview.locator("#date").fill("2026-12-10")
+        preview.locator('#advanced-filters').evaluate("el=>el.open=true")
         preview.locator("#trial-only").check()
         budget = preview.locator("#max-price")
         budget.fill("1200")

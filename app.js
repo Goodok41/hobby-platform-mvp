@@ -79,6 +79,7 @@ function applyProfile(profile) {
   selectedPlanDay = "";
   restoreBookingDates();
   migrateProfileDates();
+  if (route() === "bookings") focusPlanMonth();
   const viewedId = detailId(route());
   if (viewedId !== null) recordView(viewedId);
   renderCollections();
@@ -103,6 +104,7 @@ function card(activity, detailed = false, planned = false) {
   const isBooked = state.bookings.includes(activity.id);
   const past = !isUpcoming(activity);
   return `<article class="card" data-id="${activity.id}">
+    ${detailed === true ? "" : `<button class="button secondary share-button card-more" data-id="${activity.id}" type="button" aria-label="Поделиться: ${activity.title}" aria-haspopup="dialog">⋯</button>`}
     <img class="activity-art" src="${GoodokProduct.image(activity)}" alt="" loading="lazy" width="360" height="120">
     <span class="card-tag">${activity.category} · Учебный пример</span>
     <h3>${activity.title}</h3>
@@ -117,10 +119,10 @@ function card(activity, detailed = false, planned = false) {
     <div class="card-footer">
       <span class="price">${GoodokProduct.money(activity.firstPrice)}<small>первое посещение</small></span>
       <div class="card-actions">
-        <button class="button secondary share-button" data-id="${activity.id}" type="button">Поделиться</button>
+        ${detailed === true ? `<button class="button secondary share-button" data-id="${activity.id}" type="button" aria-haspopup="dialog">Поделиться</button>` : ""}
         ${detailed === true ? "" : `<a class="button secondary detail-link" href="#activity-${activity.id}">Подробнее</a>`}
         <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
-        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" data-date="${activity.date}" data-time="${activity.time}" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Добавить в мои планы"}</button>
+        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" data-date="${activity.date}" data-time="${activity.time}" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Записаться"}</button>
       </div>
     </div>
   </article>`;
@@ -163,12 +165,13 @@ function renderSaved() {
 }
 
 function renderBookings() {
+  closeCalendarPreview();
   renderCalendar();
   const items = activities.filter(activity => state.bookings.includes(activity.id))
     .map(activity => ({...activity, ...state.bookingDates[activity.id]}))
     .filter(activity => !selectedPlanDay || activity.date === selectedPlanDay).sort(byDate);
   $("#selected-plan-day").textContent = selectedPlanDay ? `Занятия на ${formatDate(selectedPlanDay)}` : "Все мои занятия";
-  $("#bookings-grid").innerHTML = items.length ? items.map(activity=>card(activity,false,true)).join("") : `<div class="empty">${selectedPlanDay ? 'На этот день занятий нет. Выберите другую дату или покажите все планы.' : 'У вас пока нет планов. Найдите интересное занятие и нажмите «Добавить в мои планы».'}</div>`;
+  $("#bookings-grid").innerHTML = items.length ? items.map(activity=>card(activity,false,true)).join("") : `<div class="empty">${selectedPlanDay ? 'На этот день занятий нет. Выберите другую дату или покажите все планы.' : 'У вас пока нет планов. Найдите интересное занятие и нажмите «Записаться».'}</div>`;
 }
 
 function renderCollections() {
@@ -389,11 +392,13 @@ $("#collection-filters").addEventListener("click", event => {
   $("#collection-filters [aria-pressed=true]").focus();
 });
 
-const pages = {top:["home","how-it-works"], "how-it-works":["how-it-works"], search:["search","results","recent"], results:["search","results","recent"],
+const pages = {top:["home","how-it-works","recent"], "how-it-works":["how-it-works"], search:["search","results","recent"], results:["search","results","recent"],
   saved:["saved"], bookings:["bookings"], metrics:["metrics"], account:["account"], quiz:["quiz"], detail:["activity-detail"]};
 Object.keys(collections).forEach(key => { pages[key] = ["collection"]; });
 const pageTitles = {top:"твоё место для хобби","how-it-works":"Как это работает",search:"Каталог",results:"Каталог",saved:"Избранное",bookings:"Мои планы",metrics:"Метрики",account:"Личный кабинет",quiz:"Какое хобби мне подойдёт?"};
 function renderPage(event) {
+  closeCalendarPreview();
+  closeShareMenu(false);
   const key = route();
   if (key === "main-content") return;
   const id = detailId(key);
@@ -409,8 +414,9 @@ function renderPage(event) {
   if (key === "quiz" && quizParameters) {quizMatches=GoodokProduct.recommend(upcomingActivities(),quizParameters);renderQuizResults();}
   if (key === "search" || key === "results") renderResults(currentResults.filter(a=>isUpcoming(a)));
   if (key === "saved") renderSaved();
-  if (key === "search" || key === "results") renderRecent();
-  if (key === "bookings") renderBookings();
+  if (key === "top" || key === "search" || key === "results") renderRecent();
+  if (key === "bookings") { if (lastPageRoute !== "bookings") focusPlanMonth(); renderBookings(); }
+  lastPageRoute = key;
   document.title = "Goodok — " + (id !== null ? (activities.find(a=>a.id===id)?.title || "Занятие") : pageTitles[key] || collections[key]?.title || pageTitles.top);
   document.querySelectorAll(".site-header a").forEach(a => {
     if (a.hash === "#" + key) a.setAttribute("aria-current","page");
@@ -435,14 +441,14 @@ if (window.location.href?.startsWith("about:srcdoc")) {
 }
 window.addEventListener("hashchange", renderPage);
 
-let detailsBack="search",lastCollectionRoute="",quizMatches=null,quizParameters=null;
+let lastPageRoute="", detailsBack="search",lastCollectionRoute="",quizMatches=null,quizParameters=null;
 const ownerKey=()=>activeProfile?"profile:"+activeProfile.email:"guest";
 function detailId(key){const m=/^activity-(\d+)$/.exec(key);return m?Number(m[1]):null;}
 function renderDetail(id) {
   const a=activities.find(x=>x.id===id);
   $("#detail-back").href="#"+detailsBack;
   $("#detail-title").textContent=a?.title||"Занятие не найдено";
-  $("#detail-body").innerHTML=a?`<div class="product-detail">${card(a,true)}<section class="panel"><h2>Условия первого посещения</h2><p class="hint">Все условия и география ниже — учебные примеры; наличие и цену необходимо уточнять у реальной площадки.</p>${GoodokProduct.detailFields(a)}</section>${GoodokProduct.reviewMarkup(a,ownerKey())}<section class="related-section" aria-labelledby="related-title"><h2 id="related-title">Вам также может понравиться</h2><p class="hint">Похожие по направлению, формату или стоимости.</p><div class="cards">${GoodokProduct.related(upcomingActivities(),a).map(item=>card(item)).join("")}</div></section></div>`:'<div class="empty">Такого занятия нет в каталоге.</div>';
+  $("#detail-body").innerHTML=a?`<div class="product-detail">${card(a,true)}<section class="panel"><h2>Условия первого посещения</h2><p class="hint">Все условия и география ниже — учебные примеры; наличие и цену необходимо уточнять у реальной площадки.</p>${GoodokProduct.detailFields(a)}</section>${GoodokProduct.reviewMarkup(a,ownerKey())}<section class="related-section" aria-labelledby="related-title"><h2 id="related-title">Похожие занятия</h2><p class="hint">Похожие по направлению, формату или стоимости.</p><div class="cards">${GoodokProduct.related(upcomingActivities(),a).map(item=>card(item)).join("")}</div></section></div>`:'<div class="empty">Такого занятия нет в каталоге.</div>';
 }
 function renderQuizResults(){
   if(quizMatches===null)return;
@@ -514,8 +520,8 @@ function renderCalendar() {
   let html = '<span aria-hidden="true"></span>'.repeat(offset);
   for (let day=1;day<=total;day++) {
     const date = calendarMonth+'-'+String(day).padStart(2,'0');
-    const count = state.bookings.filter(id=>state.bookingDates[id]?.date===date).length;
-    html += `<button class="calendar-day ${count?'has-plans':''}" type="button" data-date="${date}" aria-pressed="${selectedPlanDay===date}" ${date===getTodayISO()?'aria-current="date"':''} aria-label="${formatDate(date)}, занятий: ${count}">${day}${count?'<span aria-hidden="true">•</span>':''}</button>`;
+    const plans = state.bookings.filter(id=>state.bookingDates[id]?.date===date).map(id=>activities.find(a=>a.id===id)).filter(Boolean).sort((a,b)=>state.bookingDates[a.id].time.localeCompare(state.bookingDates[b.id].time));
+    html += `<div class="calendar-cell ${plans.length?'has-plans':''}"><button class="calendar-day" type="button" data-date="${date}" aria-pressed="${selectedPlanDay===date}" ${date===getTodayISO()?'aria-current="date"':''} aria-label="${formatDate(date)}, занятий: ${plans.length}">${day}</button><div class="calendar-events">${plans.map(a=>`<button type="button" class="calendar-event" data-id="${a.id}" aria-haspopup="dialog" aria-label="${a.title}, ${state.bookingDates[a.id].time}"><strong>${state.bookingDates[a.id].time}</strong><span>${a.title}</span></button>`).join('')}</div></div>`;
   }
   $("#calendar-days").innerHTML=html;
 }
@@ -540,7 +546,7 @@ function closeShare() {
   $("#share-fallback").hidden=true;
   shareTrigger?.focus();
 }
-async function shareActivity(id,trigger) {
+async function copyActivityLink(id,trigger) {
   if (!activities.some(a=>a.id===id)) return;
   const url = new URL(window.location.href);
   if (!['http:','https:','file:'].includes(url.protocol)) { toast("Откройте сайт в отдельной вкладке, чтобы поделиться ссылкой."); return; }
@@ -571,7 +577,91 @@ document.addEventListener('click',event=>{
   const day=event.target.closest('.calendar-day');
   if(day){selectedPlanDay=day.dataset.date;renderBookings();$(".calendar-day[aria-pressed=true]").focus();}
   const share=event.target.closest('.share-button');
-  if(share)shareActivity(Number(share.dataset.id),share);
+  if(share)openShareMenu(Number(share.dataset.id),share);
+  const entry=event.target.closest('.calendar-event');
+  if(entry)openCalendarPreview(Number(entry.dataset.id),entry,true);
+});
+let previewTimer, previewPinned=false, previewTrigger=null, menuActivityId=null, menuTrigger=null;
+function focusPlanMonth() {
+  const dates=state.bookings.map(id=>state.bookingDates[id]?.date).filter(Boolean).sort();
+  if (dates.length) calendarMonth=(dates.find(date=>date>=getTodayISO()) || dates[dates.length-1]).slice(0,7);
+}
+function closeCalendarPreview(restoreFocus=false) {
+  clearTimeout(previewTimer);
+  $("#calendar-preview").hidden=true;
+  previewPinned=false;
+  if(restoreFocus){previewPinned=true;previewTrigger?.focus();previewPinned=false;}
+}
+function positionFloating(panel,trigger) {
+  const rect=trigger.getBoundingClientRect(),gap=8,edge=12;
+  panel.style.maxHeight='calc(100dvh - 24px)';
+  const width=panel.offsetWidth;
+  let left=Math.max(edge,Math.min(rect.left,window.innerWidth-width-edge));
+  let top;
+  if(rect.right+gap+width<=window.innerWidth-edge){left=rect.right+gap;}
+  else if(rect.left-gap-width>=edge){left=rect.left-gap-width;}
+  else {
+    const below=window.innerHeight-rect.bottom-gap-edge,above=rect.top-gap-edge;
+    if(Math.max(below,above)>=180){
+      panel.style.maxHeight=Math.max(below,above)+'px';
+      top=below>=above?rect.bottom+gap:rect.top-gap-panel.offsetHeight;
+    }
+  }
+  panel.style.left=left+'px';
+  panel.style.top=(top??Math.max(edge,Math.min(rect.top,window.innerHeight-panel.offsetHeight-edge)))+'px';
+}
+function openCalendarPreview(id,trigger,pinned=false) {
+  const activity=activities.find(a=>a.id===id);
+  if(!activity||!state.bookings.includes(id))return;
+  clearTimeout(previewTimer);
+  previewPinned=pinned;previewTrigger=trigger;
+  $("#calendar-preview-body").innerHTML=card(activity,false,true)+`<div class="preview-fields">${GoodokProduct.detailFields(activity)}</div>`;
+  const panel=$("#calendar-preview");panel.hidden=false;positionFloating(panel,trigger);
+  if(pinned)$("#close-preview").focus();
+}
+function delayPreviewClose(){
+  clearTimeout(previewTimer);
+  if(!previewPinned)previewTimer=setTimeout(()=>{if(!previewPinned)closeCalendarPreview();},220);
+}
+$("#calendar-days").addEventListener('pointerover',event=>{
+  const entry=event.target.closest('.calendar-event');
+  if(entry&&window.innerWidth>=600&&event.pointerType!=='touch'&&!previewPinned)openCalendarPreview(Number(entry.dataset.id),entry);
+});
+$("#calendar-days").addEventListener('pointerout',event=>{const entry=event.target.closest('.calendar-event');if(entry&&!entry.contains(event.relatedTarget))delayPreviewClose();});
+$("#calendar-days").addEventListener('focusin',event=>{const entry=event.target.closest('.calendar-event');if(entry&&entry.matches(':focus-visible')&&!previewPinned)openCalendarPreview(Number(entry.dataset.id),entry);});
+$("#calendar-days").addEventListener('focusout',delayPreviewClose);
+$("#calendar-preview").addEventListener('pointerenter',()=>clearTimeout(previewTimer));
+$("#calendar-preview").addEventListener('pointerleave',delayPreviewClose);
+$("#calendar-preview").addEventListener('focusin',()=>clearTimeout(previewTimer));
+$("#close-preview").addEventListener('click',()=>closeCalendarPreview(true));
+$("#nearest-plan").addEventListener('click',()=>{focusPlanMonth();selectedPlanDay="";renderBookings();});
+function closeShareMenu(restoreFocus=true){$("#share-menu").hidden=true;if(restoreFocus)menuTrigger?.focus();}
+function shareData(id) {
+  const activity=activities.find(a=>a.id===id);
+  if(!activity)return null;
+  const url=new URL(window.location.href);
+  if(!['http:','https:','file:'].includes(url.protocol))return null;
+  url.hash=`activity-${id}`;
+  return {title:activity.title,text:activity.title,url:url.href};
+}
+function openShareMenu(id,trigger) {
+  const data=shareData(id);
+  if(!data){toast("Откройте сайт в отдельной вкладке, чтобы поделиться ссылкой.");return;}
+  menuActivityId=id;menuTrigger=trigger;
+  const url=encodeURIComponent(data.url),text=encodeURIComponent(data.title);
+  $("#share-options").innerHTML=`<a class="button outline" href="https://t.me/share/url?url=${url}&text=${text}" target="_blank" rel="noopener noreferrer">Telegram</a><a class="button outline" href="https://vk.com/share.php?url=${url}&title=${text}" target="_blank" rel="noopener noreferrer">ВКонтакте</a><a class="button outline" href="https://max.ru/:share?text=${encodeURIComponent(data.title+' '+data.url)}" target="_blank" rel="noopener noreferrer">MAX</a><a class="button outline" href="https://wa.me/?text=${encodeURIComponent(data.title+' '+data.url)}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button" class="button secondary copy-link-button">Скопировать ссылку</button>${typeof navigator.share==='function'?'<button type="button" class="button secondary native-share-button">Другие приложения…</button>':''}`;
+  const panel=$("#share-menu");panel.hidden=false;positionFloating(panel,trigger);$("#close-share-menu").focus();
+}
+$("#close-share-menu").addEventListener('click',()=>closeShareMenu());
+$("#share-options").addEventListener('click',async event=>{
+  if(event.target.closest('.copy-link-button')){closeShareMenu();await copyActivityLink(menuActivityId,menuTrigger);}
+  if(event.target.closest('.native-share-button')){
+    try{await navigator.share(shareData(menuActivityId));closeShareMenu();}catch(error){if(error.name!=='AbortError')await copyActivityLink(menuActivityId,menuTrigger);}
+  }
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$("#share-menu").hidden)closeShareMenu();if(!$("#calendar-preview").hidden)closeCalendarPreview(true);}});
+document.addEventListener('click',event=>{
+  if(!$("#share-menu").hidden&&!event.target.closest('#share-menu, .share-button'))closeShareMenu(false);
 });
 initProduct();
 restoreBookingDates();
