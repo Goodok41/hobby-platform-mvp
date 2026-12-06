@@ -65,7 +65,7 @@ frame.onload = async () => {
     assert(ids().length === 9, 'Normal search restored');
     get('category').value = 'Творчество';
     search();
-    assert(ids().join() === '1,8,9', 'Normal category search');
+    assert(ids().join() === '8,9', 'Normal category search excludes past activities');
     get('search-form').reset();
     get('trial-only').click();
     search();
@@ -75,11 +75,11 @@ frame.onload = async () => {
       get('sort-order').dispatchEvent(new frame.contentWindow.Event('change'));
     };
     sort('price-asc');
-    assert(ids().join() === '7,4,10,8,2,1', 'Ascending price');
+    assert(ids().join() === '7,4,10,8,2', 'Ascending price');
     sort('price-desc');
-    assert(ids().join() === '1,2,8,10,4,7', 'Descending price');
+    assert(ids().join() === '2,8,10,4,7', 'Descending price');
     sort('date');
-    assert(ids().join() === '1,2,4,7,8,10', 'Date sorting');
+    assert(ids().join() === '2,4,7,8,10', 'Date sorting');
     doc.querySelector('a[href="#bookings"]').click();
     await new Promise(resolve => setTimeout(resolve, 100));
     assert(!get('bookings').hidden && get('metrics').hidden && get('results').hidden, 'Dedicated bookings screen without metrics');
