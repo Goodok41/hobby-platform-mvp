@@ -17,6 +17,12 @@ frame.onload = async () => {
     }
     throw new Error('Navigation did not settle');
   };
+  const finishBooking = async () => {
+    get('booking-name').value='Демо участник';get('booking-email').value='booking@example.test';get('booking-phone').value='+79991234567';
+    get('booking-form').requestSubmit();
+    await waitFor(()=>!get('payment-preview').hidden);
+    get('close-booking').click();
+  };
   const ids = () => [...get('results-grid').querySelectorAll('.card')].map(button => button.dataset.id);
   const surprise = () => get('surprise-button').click();
   const search = () => doc.querySelector('.search-actions .primary').click();
@@ -80,6 +86,7 @@ frame.onload = async () => {
     assert(ids().join() === '7' && get('max-price').value === '1199', 'Back restores applied results and preserves draft');
     get('results-grid').querySelector('.save-button').click();
     get('results-grid').querySelector('.booking-button').click();
+    await finishBooking();
     assert(get('results-grid').textContent.includes('Удалить из избранного') && get('results-grid').textContent.includes('Удалить из планов'), 'Save and book filtered card');
     search();
     assert(!ids().length && get('results-grid').textContent.includes('изменить условия'), 'Submit draft with no matches');
@@ -128,6 +135,7 @@ frame.onload = async () => {
     const first = get('results-grid').querySelector('.card');
     const selectedId = first.dataset.id;
     first.querySelector('.booking-button').click();
+    await finishBooking();
     assert(get('bookings-grid').querySelector('.card').dataset.id === selectedId, 'Book from sorted search');
     get('bookings-grid').querySelector('.save-button').click();
     assert(get('saved-grid').querySelector('.card').dataset.id === selectedId, 'Save from My bookings');

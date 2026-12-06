@@ -1,3 +1,4 @@
+from goodok import confirm_booking
 """Run from repository: python tests/goodok-product-browser.py. Uses a fresh browser origin."""
 from pathlib import Path
 from functools import partial
@@ -47,6 +48,7 @@ try:
         expect(page.locator('.local-reviews')).to_contain_text('Пока нет отзывов')
         page.locator('#detail-body > .product-detail > .card .save-button').click()
         page.locator('#detail-body > .product-detail > .card .booking-button').click()
+        confirm_booking(page)
         expect(page.locator('#detail-body > .product-detail > .card .cancel-booking-button')).to_have_text('Удалить из планов')
         for k in ['overall','beginner','teacher','atmosphere','value']: page.locator(f'#review-form select[name={k}]').select_option('4')
         page.locator('#review-form textarea').fill('Изолированный проверочный отзыв')
@@ -132,6 +134,7 @@ try:
         page.locator('#reset-filters').click()
         search()
         card(2).locator('.booking-button').click()
+        confirm_booking(page)
         go('bookings')
         expect(page.locator('#bookings-grid .card[data-id="2"]')).to_be_visible(timeout=20000)
         logout()

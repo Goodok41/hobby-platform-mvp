@@ -1,3 +1,4 @@
+from goodok import confirm_booking
 """Calendar/discovery regression in static and SQLite modes; uses temporary data only."""
 import os
 import tempfile
@@ -77,6 +78,7 @@ def run(browser, url, server, database):
     page.locator('#detail-back').click()
     page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}})")
     page.locator('#results-grid .card[data-id="19"] .share-button').click()
+    page.locator('.reveal-share-button').click()
     page.locator('.copy-link-button').click()
     expect(page.locator('#share-fallback')).to_be_visible()
     expect(page.locator('#share-url')).to_have_value(copied)
@@ -86,6 +88,7 @@ def run(browser, url, server, database):
     go('activity-19')
     chosen = detail_card().locator('time').get_attribute('datetime')
     detail_card().locator('.booking-button').click()
+    confirm_booking(page)
     page.clock.set_fixed_time('2027-01-15T12:00:00Z')
     go('bookings')
     page.reload()
@@ -131,6 +134,7 @@ def run(browser, url, server, database):
     go('activity-12')
     expect(detail_card().locator('.booking-button')).to_be_visible()
     detail_card().locator('.booking-button').click()
+    confirm_booking(page)
     expect(detail_card().locator('.cancel-booking-button')).to_be_visible()
     account_date = detail_card().locator('time').get_attribute('datetime')
     page.clock.set_fixed_time('2027-03-01T12:00:00Z')

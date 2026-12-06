@@ -104,7 +104,7 @@ function card(activity, detailed = false, planned = false) {
   const isBooked = state.bookings.includes(activity.id);
   const past = !isUpcoming(activity);
   return `<article class="card" data-id="${activity.id}">
-    ${detailed === true ? "" : `<button class="button secondary share-button card-more" data-id="${activity.id}" type="button" aria-label="Поделиться: ${activity.title}" aria-haspopup="dialog">⋯</button>`}
+    ${detailed === true ? "" : `<button class="button secondary share-button card-more" data-id="${activity.id}" type="button" aria-label="Действия с занятием: ${activity.title}" aria-haspopup="dialog">⋯</button>`}
     <img class="activity-art" src="${GoodokProduct.image(activity)}" alt="" loading="lazy" width="360" height="120">
     <span class="card-tag">${activity.category} · Учебный пример</span>
     <h3>${activity.title}</h3>
@@ -353,7 +353,7 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest(".save-button");
   if (button) changeActivity("saved", Number(button.dataset.id), true, "Занятие сохранено");
   const bookingButton = event.target.closest(".booking-button");
-  if (bookingButton) changeActivity("bookings", Number(bookingButton.dataset.id), true, "Занятие добавлено в планы. Это не бронирование.", bookingButton.dataset.date ? {date:bookingButton.dataset.date,time:bookingButton.dataset.time} : undefined);
+  if (bookingButton) openBookingForm(Number(bookingButton.dataset.id), bookingButton);
   const removeButton = event.target.closest(".remove-saved-button");
   if (removeButton) changeActivity("saved", Number(removeButton.dataset.id), false, "Занятие удалено из избранного");
   const cancelButton = event.target.closest(".cancel-booking-button");
@@ -644,16 +644,23 @@ function shareData(id) {
   url.hash=`activity-${id}`;
   return {title:activity.title,text:activity.title,url:url.href};
 }
-function openShareMenu(id,trigger) {
+function openShareMenu(id,trigger,networks = !trigger.classList.contains("card-more")) {
   const data=shareData(id);
   if(!data){toast("Откройте сайт в отдельной вкладке, чтобы поделиться ссылкой.");return;}
   menuActivityId=id;menuTrigger=trigger;
+  if(!networks){
+    $("#share-title").textContent="Действия с занятием";
+    $("#share-options").innerHTML='<button class="button outline reveal-share-button" type="button">Поделиться</button>';
+    const panel=$("#share-menu");panel.hidden=false;positionFloating(panel,trigger);$("#close-share-menu").focus();return;
+  }
+  $("#share-title").textContent="Поделиться занятием";
   const url=encodeURIComponent(data.url),text=encodeURIComponent(data.title);
   $("#share-options").innerHTML=`<a class="button outline" href="https://t.me/share/url?url=${url}&text=${text}" target="_blank" rel="noopener noreferrer">Telegram</a><a class="button outline" href="https://vk.com/share.php?url=${url}&title=${text}" target="_blank" rel="noopener noreferrer">ВКонтакте</a><a class="button outline" href="https://max.ru/:share?text=${encodeURIComponent(data.title+' '+data.url)}" target="_blank" rel="noopener noreferrer">MAX</a><a class="button outline" href="https://wa.me/?text=${encodeURIComponent(data.title+' '+data.url)}" target="_blank" rel="noopener noreferrer">WhatsApp</a><button type="button" class="button secondary copy-link-button">Скопировать ссылку</button>${typeof navigator.share==='function'?'<button type="button" class="button secondary native-share-button">Другие приложения…</button>':''}`;
   const panel=$("#share-menu");panel.hidden=false;positionFloating(panel,trigger);$("#close-share-menu").focus();
 }
 $("#close-share-menu").addEventListener('click',()=>closeShareMenu());
 $("#share-options").addEventListener('click',async event=>{
+  if(event.target.closest('.reveal-share-button'))openShareMenu(menuActivityId,menuTrigger,true);
   if(event.target.closest('.copy-link-button')){closeShareMenu();await copyActivityLink(menuActivityId,menuTrigger);}
   if(event.target.closest('.native-share-button')){
     try{await navigator.share(shareData(menuActivityId));closeShareMenu();}catch(error){if(error.name!=='AbortError')await copyActivityLink(menuActivityId,menuTrigger);}
@@ -663,6 +670,61 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$("#sha
 document.addEventListener('click',event=>{
   if(!$("#share-menu").hidden&&!event.target.closest('#share-menu, .share-button'))closeShareMenu(false);
 });
+// Contact details are used only for the demo form and never stored or sent.
+let pendingBooking = null;
+let bookingBusy = false;
+function openBookingForm(id,trigger) {
+  if(accountLoading){toast("Профиль загружается. Повторите действие.");return;}
+  const activity=activities.find(a=>a.id===id);
+  if(!activity||state.bookings.includes(id))return;
+  const schedule={date:trigger.dataset.date||activity.date,time:trigger.dataset.time||activity.time};
+  if(!validSchedule(schedule)||!isUpcoming({...activity,...schedule})){toast("Это занятие уже прошло. Обновите поиск.");return;}
+  closeCalendarPreview();closeShareMenu(false);
+  pendingBooking={id,schedule,owner:ownerKey()};
+  $("#booking-form").reset();
+  $("#booking-form").hidden=false;$("#payment-preview").hidden=true;
+  $("#booking-name").value=activeProfile?.name||"";
+  $("#booking-email").value=activeProfile?.email||"";
+  $("#booking-title").textContent=activity.title;
+  $("#booking-summary").textContent=`${formatDate(schedule.date)} · ${schedule.time} мск · ${GoodokProduct.money(activity.firstPrice)}`;
+  $("#booking-availability").textContent=activity.demoSeats>0?`Свободных мест: ${activity.demoSeats} (демо)`:'Свободных мест нет (демо). Выберите другое занятие.';
+  $("#booking-message").textContent="";
+  $("#booking-pay").disabled=activity.demoSeats===0;
+  $("#booking-pay").textContent=activity.firstPrice===0?'Записаться бесплатно':'Перейти к оплате';
+  $("#booking-dialog").showModal();
+}
+function closeBookingForm(){if(!bookingBusy)$("#booking-dialog").close();}
+$("#close-booking").addEventListener('click',closeBookingForm);
+$("#booking-dialog").addEventListener('cancel',event=>{if(bookingBusy)event.preventDefault();});
+$("#booking-dialog").addEventListener('close',()=>{
+  pendingBooking=null;$("#booking-form").reset();
+});
+$("#booking-name").addEventListener('input',()=>$("#booking-name").setCustomValidity(''));
+$("#booking-phone").addEventListener('input',()=>$("#booking-phone").setCustomValidity(''));
+$("#booking-form").addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(bookingBusy||!pendingBooking)return;
+  const name=$("#booking-name"),phone=$("#booking-phone");
+  name.setCustomValidity(name.value.trim()?'':'Введите имя.');
+  const digits=phone.value.replace(/\D/g,'');
+  phone.setCustomValidity(/^[+\d\s()-]+$/.test(phone.value)&&digits.length>=10&&digits.length<=15?'':'Укажите телефон: от 10 до 15 цифр.');
+  if(!event.target.reportValidity())return;
+  const booking=pendingBooking,activity=activities.find(a=>a.id===booking.id);
+  if(booking.owner!==ownerKey()||accountLoading){$("#booking-message").textContent="Профиль изменился. Закройте форму и начните запись заново.";return;}
+  if(!activity?.demoSeats||!isUpcoming({...activity,...booking.schedule})){$("#booking-message").textContent="Запись недоступна: занятие прошло или нет мест.";return;}
+  bookingBusy=true;$("#booking-pay").disabled=true;$("#close-booking").disabled=true;
+  try {
+    changeActivity('bookings',booking.id,true,undefined,booking.schedule);
+    await accountWrites;
+    if(ownerKey()!==booking.owner||!state.bookings.includes(booking.id))throw Error('Не удалось сохранить запись. Попробуйте ещё раз.');
+    $("#booking-form").hidden=true;$("#booking-form").reset();
+    $("#payment-preview").hidden=false;
+    $("#payment-title").textContent=activity.firstPrice===0?'Бесплатная учебная запись':'Переход к оплате — демо';
+    $("#payment-message").textContent=activity.firstPrice===0?'Занятие добавлено в ваш календарь. Оплата не требуется. Это учебная запись.':'Занятие добавлено в ваш календарь. Здесь будет страница оплаты. Платёжный сервис пока не подключён: деньги не списаны, бронь у организатора не оформлена.';
+  } catch(error){$("#booking-message").textContent=error.message;}
+  finally{bookingBusy=false;$("#booking-pay").disabled=false;$("#close-booking").disabled=false;}
+});
+$("#booking-to-plans").addEventListener('click',()=>{closeBookingForm();window.location.hash='bookings';});
 initProduct();
 restoreBookingDates();
 renderHeroStats();

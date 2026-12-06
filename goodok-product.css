@@ -48,3 +48,7 @@
 .share-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.share-options .button{font-size:.9rem}.share-options button{grid-column:1/-1}
 .calendar-preview{z-index:25}.calendar-preview>.button{display:block;margin-left:auto;margin-bottom:8px}.calendar-preview .card{margin:0;padding:16px}.calendar-preview .card-more{top:20px;right:20px}.preview-fields{padding:10px}
 @media(max-width:600px){.advanced-fields{grid-template-columns:1fr}.calendar-cell{padding:2px;min-height:78px;border-radius:8px}.calendar-event{font-size:.65rem;padding:4px 2px}.calendar-days,.calendar-weekdays{gap:2px}.calendar-cell .calendar-day{font-size:.85rem}.calendar{padding:8px}.share-options{gap:8px}}
+
+.booking-dialog{width:min(540px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--white);color:var(--ink);overflow:auto;margin:auto}
+.booking-dialog::backdrop{background:#17181580}.booking-dialog h2{font-size:1.35rem}.booking-dialog form{display:grid;gap:14px}.booking-dialog label{display:grid;gap:6px}.booking-dialog .availability{padding:10px 12px;border-radius:12px;background:var(--pale);font-weight:650}.booking-dialog .hint{font-size:.85rem}.booking-dialog #booking-summary,.booking-dialog #payment-message{margin:12px 0;line-height:1.5}.booking-dialog .floating-heading{align-items:flex-start}.booking-dialog #close-booking{flex-shrink:0}.booking-dialog .form-message{margin:0}.booking-dialog #payment-title{margin-top:20px}
+@media(max-width:600px){.booking-dialog{padding:16px}}

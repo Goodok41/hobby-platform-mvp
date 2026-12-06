@@ -42,6 +42,16 @@ def ready(page):
     page.wait_for_function("typeof accountLoading !== 'undefined' && !accountLoading")
 
 
+def confirm_booking(page):
+    expect(page.locator('#booking-dialog')).to_be_visible()
+    page.locator('#booking-name').fill('Демо участник')
+    page.locator('#booking-email').fill('booking@example.test')
+    page.locator('#booking-phone').fill('+7 999 123-45-67')
+    page.locator('#booking-pay').click()
+    expect(page.locator('#payment-preview')).to_be_visible()
+    page.locator('#close-booking').click()
+
+
 def enter(page, url, email, password, name=None):
     page.goto(url + "#account")
     ready(page)
@@ -125,6 +135,7 @@ def run(browser, url, server):
     page.goto(url+"#trials")
     first = page.locator("#collection-grid .card").first
     first.locator(".booking-button").click()
+    confirm_booking(page)
     expect(first.locator(".cancel-booking-button")).to_be_visible()
     first.locator(".save-button").click()
     expect(first.locator(".remove-saved-button")).to_be_visible()

@@ -254,6 +254,24 @@
       <button id="close-preview" class="button secondary" type="button" aria-label="Закрыть карточку">×</button>
       <div id="calendar-preview-body"></div>
     </aside>
+    <dialog id="booking-dialog" class="booking-dialog" aria-labelledby="booking-title" aria-describedby="booking-summary">
+      <div class="floating-heading"><h2 id="booking-title">Запись на занятие</h2><button id="close-booking" class="button secondary" type="button" aria-label="Закрыть форму записи">×</button></div>
+      <p id="booking-summary"></p>
+      <form id="booking-form">
+        <p id="booking-availability" class="availability" role="status"></p>
+        <p class="hint">Учебная форма. Количество мест — пример, а не данные организатора. Контакты не отправляются и не сохраняются. Используйте демонстрационные данные.</p>
+        <label>Имя<input id="booking-name" name="name" autocomplete="name" maxlength="80" required /></label>
+        <label>Электронная почта<input id="booking-email" name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        <label>Телефон<input id="booking-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67" maxlength="30" required /></label>
+        <p id="booking-message" class="form-message" role="status"></p>
+        <button id="booking-pay" class="button primary" type="submit">Перейти к оплате</button>
+        <p class="hint">Демонстрационный переход: платёжный сервис не подключён.</p>
+      </form>
+      <section id="payment-preview" hidden aria-live="polite">
+        <h3 id="payment-title"></h3><p id="payment-message"></p>
+        <button id="booking-to-plans" class="button primary" type="button">Открыть мои планы</button>
+      </section>
+    </dialog>
     <script src="mode.js"></script>
     <script src="accounts.js"></script>
     <script src="goodok-product.js"></script>
