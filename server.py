@@ -22,7 +22,7 @@ DATABASE = Path(os.environ.get("GOODOK_DB", Path.home() / ".goodok" / "goodok.sq
 SECURE_COOKIE = os.environ.get("GOODOK_HTTPS") == "1"
 COOKIE = "goodok_session"
 LIFETIME = 30 * 24 * 3600
-STATIC = {"index.html", "styles.css", "app.js", "profile.js", "accounts.js", "assets/pottery.webp",
+STATIC = {"goodok-product.js", "goodok-product.css", "assets/goodok-creative.svg", "assets/goodok-sport.svg", "assets/goodok-dance.svg", "assets/goodok-music.svg", "assets/goodok-cooking.svg", "assets/goodok-language.svg", "index.html", "styles.css", "app.js", "profile.js", "accounts.js", "assets/pottery.webp",
           "assets/hobby-map.webp", "assets/goodok-type.woff", "assets/Roboto-OFL.txt"}
 ACTIVITY_IDS = set(range(1, 11))
 

@@ -23,12 +23,28 @@
 | `activity_id` | Сохранённое занятие |
 | `created_at` | Дата сохранения |
 
-## Таблица `bookings`
+## Таблица `bookings` (личные планы, прежний ключ для совместимости)
 
 | Поле | Назначение |
 |---|---|
-| `id` | Уникальный идентификатор записи |
+| `id` | Уникальный идентификатор плана |
 | `user_id` | Пользователь |
 | `activity_id` | Выбранное занятие |
-| `created_at` | Дата записи |
+| `created_at` | Дата добавления в планы |
 
+
+## Дополнительные поля activities
+
+| Поле | Тип / назначение |
+|---|---|
+| firstPrice | number или null; стоимость первого посещения |
+| beginner, friend, solo, group, materials, specialPrice | boolean или null; неизвестное значение не проходит положительный фильтр |
+| duration | число минут или null |
+| extra, bring, cancellation | строка или null |
+| district, metro, bookingUrl | строка или null; контакты не подтверждены |
+| interests | массив тегов рекомендаций |
+| demo | true для учебных данных |
+
+Исходные ID 1–10 и ключи savedActivities, bookedActivities, профили IndexedDB/SQLite сохраняются. Исходная дата служит недельным шаблоном; ближайший будущий старт вычисляется по Москве. Планы содержат ID, не гарантированную дату посещения.
+
+Локальные отзывы: activityId, owner, overall, beginner, teacher, atmosphere, value (1–5), comment (до 600 символов), verified=false, createdAt. Один отзыв на пару владелец/активность; данные браузера. Новые метрики хранят total и success отдельно для гостя и каждого профиля.

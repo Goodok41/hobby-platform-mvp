@@ -101,7 +101,7 @@
   $("#remove-avatar").addEventListener("click", () => update(() => api("avatar",{owner:activeProfile.email,avatar:""}),"Аватар удалён."));
   $("#account-mode").textContent = window.GOODOK_SERVER
     ? "Профиль, аватар и ваши занятия доступны с другого устройства после входа."
-    : "Локальный деморежим. Аккаунт, аватар и записи хранятся в этом браузере.";
+    : "Локальный деморежим. Аккаунт, аватар и планы хранятся в этом браузере.";
   // Restore the session before allowing account or activity mutations.
   update(() => api("session"));
   document.addEventListener("visibilitychange", () => {

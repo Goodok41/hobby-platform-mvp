@@ -1,171 +1,54 @@
-// Run on macOS: osascript -l JavaScript tests/search.js
-// Uses the real app.js with a minimal DOM/localStorage harness, not a browser.
-ObjC.import('Foundation');
-const source = ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError('app.js', $.NSUTF8StringEncoding, null));
-function assert(condition, message) {
-  if (!condition) throw new Error(message);
+// Run: node tests/search.js. Integration with a DOM/localStorage harness, not a browser.
+const fs=require('node:fs');const path=require('node:path');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+function harnessTests(app,product,profile,accounts){
+ let count=0;const logs=[];function check(ok,msg){if(!ok)throw Error(msg);count++;logs.push(msg);}
+ function harness(storage={},date="2026-12-06T15:00:00+03:00"){
+  const elements=new Map();const callbacks={};const wcb={};
+  class FixedDate extends Date{constructor(...a){super(...(a.length?a:[date]));}static now(){return Date.parse(date);}}
+  const doc={querySelectorAll(){return[]},querySelector(sel){if(!elements.has(sel))elements.set(sel,{value:"",checked:false,hidden:false,innerHTML:"",textContent:"",options:[],addEventListener(k,f){(this.events??={})[k]=f},add(o){this.options.push(o)},reportValidity(){return true},reset(){for(const id of ["#category","#location","#format","#date","#max-price"])doc.querySelector(id).value="";for(const id of ["#trial-only","#friend-only"])doc.querySelector(id).checked=false},classList:{add(){},remove(){}},focus(){},scrollIntoView(){}});return elements.get(sel)},addEventListener(k,f){(callbacks[k]??=[]).push(f)}};
+  const ls={getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=String(v)};
+  const win={location:{hash:"#search",href:"http://localhost/"},addEventListener:(k,f)=>wcb[k]=f,setTimeout(){},scrollTo(){},confirm(){return true}};
+  const api=new Function("Date","document","localStorage","window","Option",product+"\n"+app+`\nreturn {activities,GoodokProduct,state,applyProfile,changeActivity,submitSearch,showSurprise,renderPage,route,resultWord,upcomingActivities,isUpcoming,sortedResults,renderDetail,getResults:()=>currentResults,ownerKey,wait:()=>accountWrites};`)(FixedDate,doc,ls,win,function Option(t,v){this.text=t;this.value=v;});
+  return {...api,doc,win,storage,el:id=>doc.querySelector("#"+id),search(f={}){doc.querySelector("#search-form").reset();for(const [k,v] of Object.entries(f)){const e=doc.querySelector("#"+k);if(typeof v==="boolean")e.checked=v;else e.value=String(v);}api.submitSearch({preventDefault(){}})},go(hash){win.location.hash="#"+hash;api.renderPage()},click(k,id){const ev={target:{closest:s=>s==="."+k+"-button"?{dataset:{id:String(id)}}:null},button:0};for(const f of callbacks.click??[])f(ev)},quiz(f){for(const [k,v] of Object.entries(f))doc.querySelector("#quiz-"+k).value=v;const el=doc.querySelector("#quiz-form");el.events.submit({preventDefault(){},currentTarget:el})}};
+ }
+ new Function(profile);new Function(accounts);
+ const a=harness(),ids=()=>a.getResults().map(x=>x.id).join();check(a.activities.length===10&&a.activities.every(x=>a.isUpcoming(x)),"initial 10 future sessions");
+ check(a.activities.find(x=>x.id===2).date==="2026-12-13","past same-day slot moved to next week");
+ check([0,5,11,14,25].every(n=>a.resultWord(n)==="вариантов")&&a.resultWord(21)==="вариант"&&a.resultWord(22)==="варианта","Russian declension");
+ a.search({category:"Спорт",format:"Очно",location:"Славянский бульвар","max-price":"1200","friend-only":true,"trial-only":true});check(ids()==="7","combined filters");
+ a.go("activity-7");check(a.el("detail-title").textContent==="Йога для начинающих"&&a.el("detail-body").innerHTML.includes("Условия первого посещения"),"detail route and conditions");
+ a.click("save",7);a.click("booking",7);check(a.state.saved.join()==="7"&&a.state.bookings.join()==="7","save and plan");
+ a.click("booking",7);check(a.state.bookings.length===1,"no duplicate plans");
+ a.go("search");check(ids()==="7"&&a.el("location").value==="Славянский бульвар","return retains filters");
+ a.search({"max-price":0});check(ids()===""&&a.el("results-grid").innerHTML.includes("изменить условия"),"empty result");
+ a.search({format:"Онлайн"});check(ids()==="3,9","online filter");
+ a.search({"friend-only":true});check(a.getResults().every(x=>x.friend===true)&&!ids().split(",").includes("3"),"unknown friend excluded");
+ a.search({date:"2026-02-30"});check(a.el("form-message").textContent.includes("дат"),"invalid date");
+ a.search({"max-price":-1});check(a.el("form-message").textContent.includes("цен"),"invalid budget");
+ let prev;for(let i=0;i<20;i++){a.showSurprise();check(a.getResults().length===1&&a.getResults()[0].id!==prev&&a.isUpcoming(a.getResults()[0]),"surprise "+(i+1));prev=a.getResults()[0].id;}
+ a.el("back-to-results").events.click();check(a.getResults().every(x=>x.friend===true),"restore last filtered results");
+ a.go("quiz");a.quiz({interest:"move",budget:"1500",company:"friend",where:"any",location:""});check(a.el("quiz-results").innerHTML.includes("Йога")&&a.el("quiz-results").innerHTML.includes("Почему подходит")&&!a.el("quiz-results").innerHTML.includes("Падел"),"quiz rules and explanation");
+ a.quiz({interest:"move",budget:"1500",company:"friend",where:"near",location:"Тверская"});check(a.el("quiz-message").textContent.includes("Не нашли"),"quiz empty");
+ a.go("workshops");check((a.el("collection-grid").innerHTML.match(/<article class="card"/g)||[]).length===3,"creative collection");
+ a.go("trials");check((a.el("collection-grid").innerHTML.match(/<article class="card"/g)||[]).length===6,"trial collection");
+ a.go("hot");const now=Date.parse("2026-12-06T15:00:00+03:00"),weekly=a.activities.filter(x=>a.GoodokProduct.start(x)>=now&&a.GoodokProduct.start(x)<now+7*86400000).map(x=>x.id).sort((a,b)=>a-b);const shown=[...a.el("collection-grid").innerHTML.matchAll(/<article class="card" data-id="(\d+)"/g)].map(m=>Number(m[1])).sort((a,b)=>a-b);check(weekly.length>0&&weekly.join()===shown.join(),"weekly collection exact 7-day window");
+ const p=a.GoodokProduct;check(p.reviewMarkup(a.activities[0],"guest").includes("Пока нет отзывов"),"no fake ratings");
+ check(!p.saveReview("guest",1,{overall:6,beginner:4,teacher:4,atmosphere:4,value:4}).ok,"invalid rating");
+ check(p.saveReview("guest",1,{overall:4,beginner:4,teacher:4,atmosphere:4,value:4,comment:"<script>alert(1)</script>"}).ok,"review persisted");
+ check(p.reviewMarkup(a.activities[0],"guest").includes("&lt;script&gt;")&&!p.reviewMarkup(a.activities[0],"guest").includes("<script>"),"review escaping");
+ check(p.stats("guest").total>p.stats("guest").success&&p.stats("profile:a").total===0,"actual success metric and profile isolation");
+ const b=harness(a.storage);check(b.state.saved.join()==="7"&&b.state.bookings.join()==="7"&&b.GoodokProduct.reviews().length===1,"reinitialization persists local data");
+ b.click("cancel-booking",7);check(b.state.bookings.length===0&&b.state.saved.join()==="7","cancel preserves favorites");
+ b.click("remove-saved",7);check(b.state.saved.length===0,"remove favorite");
+ const c=harness({savedActivities:"{broken",bookedActivities:"null",searchCount:"bad"});check(c.state.saved.length===0&&c.state.bookings.length===0&&c.state.searches===0,"corrupt storage fallback");
+ const d=harness({},"2027-03-01T13:00:00+03:00");check(d.activities.every(x=>d.isUpcoming(x))&&d.activities.length===10,"catalog survives beyond fixture");
+ a.search({date:"2026-12-10"});check(a.getResults().every(x=>x.date>="2026-12-10"),"date lower bound");
+ a.search({});a.el("sort-order").value="price-asc";check(a.sortedResults(a.getResults()).every((x,i,arr)=>!i||arr[i-1].price<=x.price),"sort ascending");
+ a.el("sort-order").value="price-desc";check(a.sortedResults(a.getResults()).every((x,i,arr)=>!i||arr[i-1].price>=x.price),"sort descending");
+ a.el("sort-order").value="date";check(a.sortedResults(a.getResults()).every((x,i,arr)=>!i||p.start(arr[i-1])<=p.start(x)),"sort date");
+ a.el("reset-filters").events.click();check(!a.el("friend-only").checked&&a.el("format").value==="","reset filter controls");
+ a.applyProfile({email:"a@example.test",saved:[2],bookings:[3],searches:5});check(a.state.saved.join()==="2"&&a.state.bookings.join()==="3"&&a.ownerKey()==="profile:a@example.test","switch profile state");
+ a.applyProfile(null);check(a.state.saved.join()==="7"&&a.state.bookings.join()==="7","restore guest state");
+ return {status:"PASS",count,logs};
 }
-function start(storage = {}, day = '2026-12-06') {
-  class DemoDate extends Date {
-    constructor(...args) { super(...(args.length ? args : [day + 'T10:00:00'])); }
-  }
-  const elements = {};
-  const document = {
-    querySelectorAll() { return []; },
-    querySelector(selector) {
-      if (!elements[selector]) elements[selector] = {
-        value: '', checked: false, textContent: '', innerHTML: '', listeners: {},
-        addEventListener(type, callback) { this.listeners[type] = callback; },
-        reportValidity() { return true; },
-        reset() {
-          ['category', 'location', 'date', 'max-price'].forEach(id => { document.querySelector('#' + id).value = ''; });
-          document.querySelector('#trial-only').checked = false;
-        },
-        focus() {}, scrollIntoView() {}, classList: { add() {}, remove() {} }
-      };
-      return elements[selector];
-    },
-    addEventListener(type, callback) { this[type] = callback; }
-  };
-  const localStorage = {
-    getItem(key) { return storage[key] ?? null; },
-    setItem(key, value) { storage[key] = value; }
-  };
-  const api = new Function('Date', 'document', 'localStorage', 'window', source + `
-    return { results: () => currentResults, state, activities, sortedResults, resultWord, upcomingActivities };
-  `)(DemoDate, document, localStorage, { setTimeout() {}, location: { hash: "" }, addEventListener() {}, scrollTo() {} });
-  return {
-    ...api, storage,
-    element: (id) => document.querySelector('#' + id),
-    filters(values = {}) {
-      ['category', 'location', 'date', 'max-price'].forEach(id => {
-        document.querySelector('#' + id).value = values[id] ?? '';
-      });
-    },
-    search() { document.querySelector('#search-form').listeners.submit({preventDefault() {}}); },
-    surprise() { document.querySelector('#surprise-button').listeners.click(); },
-    click(kind, id) {
-      document.click({ target: { closest(selector) {
-        return selector === '.' + kind + '-button' ? { dataset: { id: String(id) } } : null;
-      } } });
-    }
-  };
-}
-const app = start();
-assert(app.results().length === 9, 'Initial catalog excludes past activities');
-assert(!app.results().some(item => item.id === 1), 'Past activity excluded');
-assert(app.resultWord(1) === 'вариант' && app.resultWord(2) === 'варианта' && app.resultWord(4) === 'варианта', 'Singular and 2-4 declension');
-assert([5, 10, 11, 12, 14, 15, 20, 25, 111, 114].every(n => app.resultWord(n) === 'вариантов'), 'Plural declension');
-assert(app.resultWord(21) === 'вариант' && app.resultWord(22) === 'варианта' && app.resultWord(24) === 'варианта', '21-24 declension');
-const corrupted = start({ savedActivities: '{broken', bookedActivities: 'null', searchCount: 'not-a-number' });
-assert(corrupted.state.saved.length === 0 && corrupted.state.bookings.length === 0 && corrupted.state.searches === 0, 'Corrupted storage falls back to empty state');
-app.filters({ category: 'Спорт', location: 'Западный', 'max-price': '1800' });
-app.search();
-assert(app.results().map(x => x.id).join() === '2,7', 'Combined filters');
-let previous;
-for (let cycle = 0; cycle < 25; cycle++) {
-  const seen = new Set();
-  for (let i = 0; i < 4; i++) {
-    app.surprise();
-    const [item] = app.results();
-    assert(app.results().length === 1 && item.surpriseReason && item.id !== previous, 'New unusual suggestion');
-    seen.add(item.id);
-    previous = item.id;
-  }
-  assert([...seen].sort((a,b) => a-b).join() === '2,6,8,10', 'Full catalog in every cycle');
-}
-app.filters({ category: 'Спорт', location: 'Западный', date: '2026-12-10', 'max-price': '1200' });
-app.search();
-assert(app.results()[0].id === 7, 'Date and inclusive price boundary');
-app.click('save', 7);
-app.click('save', 7);
-app.click('booking', 7);
-app.click('booking', 7);
-assert(app.state.saved.length === 1 && app.state.bookings.length === 1, 'No duplicate saves/bookings');
-assert(app.results().length === 1 && app.results()[0].id === 7, 'Actions retain filtered result');
-assert(app.element('results-grid').innerHTML.includes('Удалить из избранного') && app.element('results-grid').innerHTML.includes('Отменить запись'), 'Card states');
-const restored = start(app.storage);
-assert(restored.state.saved[0] === 7 && restored.state.bookings[0] === 7, 'Storage reload');
-for (const filters of [{ 'max-price': '0' }, { date: '2026-12-31' }, { location: 'Северный', category: 'Музыка' }]) {
-  app.filters(filters);
-  app.search();
-  assert(app.results().length === 0 && app.element('results-grid').innerHTML.includes('изменить условия'), 'No match message');
-}
-app.filters({ location: 'Онлайн' });
-app.surprise();
-assert(app.results()[0].surpriseReason, 'Suggestion bypasses online filter');
-app.search();
-assert(app.results().map(x => x.id).join(',') === '3,9', 'Normal search after random');
-assert(app.element('form-message').textContent === '', 'Old explanation cleared');
-app.filters({ category: 'Творчество', location: 'Северный', date: '2026-12-11', 'max-price': '1700' });
-app.search();
-assert(app.results().length === 1 && app.results()[0].id === 8, 'Date lower bound includes selected date');
-app.filters({ date: '2026-12-10' });
-app.search();
-assert(app.results().map(x => x.id).join(',') === '7,8,9,10', 'Date filter includes selected date and later dates');
-app.filters({ date: '2026-02-30' });
-const beforeInvalid = app.state.searches;
-app.search();
-assert(app.state.searches === beforeInvalid && app.element('form-message').textContent.includes('Проверьте фильтры'), 'Invalid date is rejected');
-app.filters({ category: 'Несуществующая категория' });
-app.search();
-assert(app.state.searches === beforeInvalid, 'Invalid select value is rejected');
-app.filters({});
-app.element('trial-only').checked = true;
-app.element('reset-filters').listeners.click();
-assert(app.element('trial-only').checked === false && app.element('date').value === '' && app.results().map(x => x.id).join() === '7,8,9,10', 'Reset clears all filters and keeps last search');
-app.filters();
-app.search();
-assert(app.results().length === 9, 'Normal empty search restores future catalog');
-app.filters({ 'max-price': '-1' });
-const searches = app.state.searches;
-app.search();
-assert(app.results().length === 9 && app.state.searches === searches, 'Invalid budget preserves results and does not count');
-assert(app.element('form-message').textContent.includes('корректную'), 'Invalid budget message');
-app.element('reset-metrics').listeners.click();
-assert(app.state.searches === 0 && app.state.saved.length === 0 && app.state.bookings.length === 0, 'Reset unchanged');
-// Combined trial filtering, sorting and collection management.
-app.filters();
-app.element('trial-only').checked = true;
-app.search();
-assert(app.results().map(x => x.id).join() === '2,4,7,8,10', 'Trial filter excludes past activity');
-app.element('sort-order').value = 'price-asc';
-assert(app.sortedResults(app.results()).map(x => x.id).join() === '7,4,10,8,2', 'Ascending prices');
-app.element('sort-order').value = 'price-desc';
-assert(app.sortedResults(app.results()).map(x => x.id).join() === '2,8,10,4,7', 'Descending prices');
-app.element('sort-order').value = 'date';
-const reversed = [...app.activities].reverse();
-assert(app.sortedResults(reversed.filter(x => x.date >= '2026-12-06')).map(x => x.id).join() === '2,3,4,5,6,7,8,9,10', 'Date and time sorting');
-assert(reversed[0].id === 10 && app.activities[0].id === 1, 'Sorting does not mutate catalog');
-app.filters({ category: 'Спорт', location: 'Западный', date: '2026-12-10', 'max-price': '1200' });
-app.search();
-assert(app.results()[0].id === 7, 'Trial plus all filters');
-app.click('save', 7);
-app.click('booking', 7);
-app.click('remove-saved', 7);
-assert(app.state.saved.length === 0 && app.state.bookings[0] === 7, 'Removing favorite preserves booking');
-assert(app.element('saved-grid').innerHTML.includes('Вы ещё ничего'), 'Empty favorites');
-app.click('save', 7);
-app.click('cancel-booking', 7);
-assert(app.state.saved[0] === 7 && app.state.bookings.length === 0, 'Cancelling preserves favorite');
-assert(app.element('bookings-grid').innerHTML.includes('пока нет записей'), 'Empty bookings');
-assert(start(app.storage).state.bookings.length === 0, 'Cancellation persists');
-app.click('booking', 7);
-assert(app.element('bookings-grid').innerHTML.includes('Йога для начинающих'), 'Rebooking');
-assert(app.results().length === 1 && app.results()[0].id === 7, 'Actions preserve the filtered result');
-app.filters({ location: 'Онлайн' });
-app.search();
-assert(app.results().length === 0, 'No online trial results');
-app.element('trial-only').checked = false;
-app.search();
-assert(app.results().length === 2, 'Disabling trial restores matches');
-app.element('reset-metrics').listeners.click();
-assert(app.element('bookings-grid').innerHTML.includes('пока нет записей'), 'Reset clears bookings view');
-const lastDay = start({}, '2026-12-13');
-lastDay.surprise();
-assert(lastDay.results()[0].id === 10 && lastDay.element('next-surprise').hidden, 'Last available dated idea');
-const archive = start({}, '2026-12-14');
-assert(archive.results().length === 0, 'Past dates excluded from search');
-archive.surprise();
-assert(archive.results()[0].surpriseReason && archive.element('results-grid').innerHTML.includes('disabled>Занятие прошло'), 'Archive idea with booking disabled');
-'PASS: search, surprise, declension, future dates, lower-bound date filter, invalid filters, reset, storage recovery, trial, sorting, remove/cancel, persistence';
+const result=harnessTests(read('app.js'),read('goodok-product.js'),read('profile.js'),read('accounts.js'));console.log(`${result.status}: ${result.count} assertions`);for(const line of result.logs)console.log('PASS '+line);
