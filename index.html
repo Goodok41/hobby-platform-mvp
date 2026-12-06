@@ -3,41 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Новое хобби — подберите занятие в Москве и онлайн</title>
-    <meta name="description" content="Подберите пробное или обычное занятие в Москве: очно или онлайн. Сравните направления, даты и цены в одном каталоге." />
-    <meta property="og:title" content="Новое хобби — найдите занятие по душе" />
-    <meta property="og:description" content="Пробные занятия и регулярные активности в Москве — очно и онлайн. Выберите направление и сравните цены." />
-    <meta name="theme-color" content="#f6f7fb" />
+    <meta property="og:title" content="Goodok — твоё место для хобби" />
+    <meta property="og:description" content="Мастер-классы, пробные занятия и хобби в Москве и онлайн." />
+    <title>Goodok — твоё место для хобби</title>
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta name="description" content="Goodok — мастер-классы, пробные занятия и хобби в Москве." />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <a class="skip" href="#main-content">К содержанию</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="#top">Новое хобби</a>
+        <a class="brand" href="#top" aria-label="Goodok, главная"><i class="brand-mark" aria-hidden="true">✷</i>Goodok</a>
         <nav class="nav" aria-label="Основная навигация">
-          <a href="#search">Поиск</a>
-          <a href="#saved">Сохранённые</a>
-          <a href="#bookings">Мои записи</a>
-          <a href="#metrics">Метрики</a>
+          <a href="#search">Каталог</a><a href="#saved">Избранное</a><a href="#bookings">Мои записи</a>
         </nav>
+        <a class="account-link" href="#account"><span class="mini-avatar" aria-hidden="true">◉</span><span id="account-label">Войти</span></a>
       </div>
     </header>
-
-    <main id="top" class="container">
-      <section class="hero">
-        <p class="eyebrow">Занятия в Москве и онлайн</p>
-        <h1>Найдите занятие,<br />которое захочется попробовать</h1>
-        <p id="hero-copy" class="hero-copy"></p>
-        <div class="hero-actions">
-          <a class="button primary" href="#search">Подобрать занятие</a>
-          <a class="button outline" href="#how-it-works">Как это работает</a>
-        </div>
+    <main id="main-content" class="container" tabindex="-1">
+      <div id="home">
+        <section class="hero" aria-labelledby="home-title">
+          <div class="hero-copy">
+            <p class="kicker"><span class="dot"></span> Клуб городских увлечений · Москва</p>
+            <h1 id="home-title">Goodok —<br>твоё место<br><em>для хобби.</em></h1>
+            <p id="hero-copy"></p>
+            <div class="hero-actions"><a class="button primary" href="#search">Подобрать занятие</a><a class="button outline" href="#how-it-works">Как это работает</a></div>
+          </div>
+          <div class="hero-image"><img src="assets/pottery.webp" alt="Руки мастера формируют вазу на гончарном круге"></div>
+        </section>
+        <section class="discovery" aria-labelledby="discovery-title">
+          <div class="discovery-heading"><h2 id="discovery-title">С чего начнём?</h2><a href="#search">Весь каталог <span aria-hidden="true">↗︎</span></a></div>
+          <div class="tickets">
+            <a class="ticket workshop" href="#workshops"><div class="ticket-art" aria-hidden="true"><i>✷</i><b>↗︎</b></div><h3>Посмотреть мастер-классы</h3><span>Керамика, акварель и кулинария</span></a>
+            <a class="ticket trial-ticket" href="#trials"><div class="ticket-art" aria-hidden="true"><i>◎</i><b>↗︎</b></div><h3>Записаться на пробное занятие</h3><span>Первое знакомство с хобби</span></a>
+            <a class="ticket hot-ticket" href="#hot"><div class="ticket-art" aria-hidden="true"><i>ϟ</i><b>↗︎</b></div><h3>ТОП горящих активностей</h3><span>Ближайшие занятия недели</span></a>
+          </div>
+        </section>
+      </div>
+      <section id="collection" class="page-section" hidden>
+        <a class="back" href="#top">← Главная</a>
+        <h1 id="collection-title"></h1><p id="collection-note" class="page-note"></p>
+        <div id="collection-filters" class="chips" aria-label="Направление занятий"></div>
+        <div id="collection-grid" class="cards"></div>
       </section>
-
+      <section id="account" class="page-section" hidden>
+        <a class="back" href="#top">← Главная</a><h1>Личный кабинет</h1>
+        <div id="auth-box" class="account-panel">
+          <div class="auth-tabs" aria-label="Действие с аккаунтом">
+            <button type="button" data-auth="register" aria-pressed="true">Регистрация</button>
+            <button type="button" data-auth="login" aria-pressed="false">Вход</button>
+          </div>
+          <form id="auth-form">
+            <label id="name-row">Имя<input id="account-name" autocomplete="given-name" maxlength="60" required></label>
+            <label>Электронная почта<input id="account-email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Пароль<input id="account-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Минимум 8 символов" required></label>
+            <button class="button primary" id="auth-submit" type="submit">Создать аккаунт</button>
+          </form>
+        </div>
+        <div id="profile-box" class="account-panel" hidden>
+          <div class="identity"><div class="profile-avatar" aria-hidden="true"></div><div><h2 id="profile-name"></h2><p id="profile-email"></p></div></div>
+          <label for="avatar-file">Изображение профиля</label>
+          <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-hint">
+          <p id="avatar-hint" class="hint">JPG, PNG или WebP до 5 МБ. Картинку можно заменить в любой момент.</p>
+          <button type="button" id="remove-avatar" class="text-button" hidden>Удалить аватар</button>
+          <div class="profile-links"><a href="#saved">Избранное ↗︎</a><a href="#bookings">Мои записи ↗︎</a></div>
+          <button type="button" id="logout" class="button secondary">Выйти из аккаунта</button>
+        </div>
+        <p id="account-message" role="status" aria-live="polite"></p><p id="account-mode" class="hint"></p>
+      </section>
       <section id="search" class="panel search-panel" aria-labelledby="search-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Шаг 1</p>
+            <p class="eyebrow">Каталог</p>
             <h2 id="search-title">Что вы хотите попробовать?</h2>
           </div>
           <span id="search-catalog-count" class="status-pill"></span>
@@ -89,7 +127,7 @@
       <section id="results" class="results-section" aria-live="polite">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Шаг 2</p>
+
             <h2>Подходящие занятия</h2>
           </div>
           <div class="results-controls">
@@ -125,7 +163,7 @@
       <section id="saved" class="saved-section">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Шаг 3</p>
+
             <h2>Сохранённые занятия</h2>
           </div>
         </div>
@@ -155,7 +193,11 @@
       </section>
     </main>
 
+    <footer class="container site-footer"><a class="brand" href="#top">Goodok</a><span>Учебная афиша Москвы</span><a href="#metrics">Метрики MVP</a></footer>
     <div id="toast" class="toast" role="status"></div>
+    <script src="mode.js"></script>
+    <script src="accounts.js"></script>
     <script src="app.js"></script>
+    <script src="profile.js"></script>
   </body>
 </html>

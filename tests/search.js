@@ -8,6 +8,7 @@ function assert(condition, message) {
 function start(storage = {}) {
   const elements = {};
   const document = {
+    querySelectorAll() { return []; },
     querySelector(selector) {
       if (!elements[selector]) elements[selector] = {
         value: '', checked: false, textContent: '', innerHTML: '', listeners: {},
@@ -120,8 +121,9 @@ app.search();
 assert(app.results().length === 9, 'Normal empty search restores future catalog');
 app.filters({ 'max-price': '-1' });
 const searches = app.state.searches;
+const beforeInvalidBudget = app.results();
 app.search(true);
-assert(app.results().length === 10 && app.state.searches === searches, 'Invalid budget does not change results or metrics');
+assert(app.results() === beforeInvalidBudget && app.state.searches === searches, 'Invalid budget does not change results or metrics');
 assert(app.element('form-message').textContent.includes('корректную'), 'Invalid budget message');
 app.element('reset-metrics').listeners.click();
 assert(app.state.searches === 0 && app.state.saved.length === 0 && app.state.bookings.length === 0, 'Reset unchanged');
