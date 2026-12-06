@@ -10,6 +10,7 @@
     <meta name="theme-color" content="#f6f5f3" />
     <meta name="description" content="Goodok — мастер-классы, пробные занятия и хобби в Москве." />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="goodok-product.css" />
   </head>
   <body>
     <a class="skip" href="#main-content">К содержанию</a>
@@ -23,22 +24,23 @@
       </div>
     </header>
     <main id="main-content" class="container" tabindex="-1">
-      <p class="demo-notice" role="note" style="padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:var(--pale);line-height:1.45"><strong>Учебная версия.</strong> Площадки, цены и автоматически обновляемые даты — демонстрационные примеры. Добавление в планы не является записью в студию.</p>
+      <p class="demo-notice" role="note"><strong>Учебная версия.</strong> Площадки, цены, условия и автоматически обновляемые даты — демонстрационные примеры. Добавление в планы не является записью в студию.</p>
       <div id="home">
         <section class="hero" aria-labelledby="home-title">
           <div class="hero-copy">
             <span class="app-mark" aria-hidden="true"><i class="brand-mark"></i></span>
-            <h1 id="home-title"><span>Goodok — твоё</span> <span>место для хобби.</span></h1>
+            <h1 id="home-title">Найди хобби, которое захочется попробовать</h1>
             <p id="hero-copy"></p>
-            <div class="hero-actions"><a class="button primary" href="#search">Подобрать занятие <i class="arrow" aria-hidden="true"></i></a><a class="button outline" href="#how-it-works">Как это работает</a></div>
+            <div class="hero-actions"><a class="button primary" href="#search">Найти хобби <i class="arrow" aria-hidden="true"></i></a><a class="button outline" href="#quiz">Помоги мне выбрать</a></div>
+            <div class="hero-benefits"><span>Для новичков</span><span>По твоему бюджету</span><span>Можно с друзьями</span></div>
           </div>
           <div class="hero-image" aria-hidden="true"><img src="assets/hobby-map.webp" alt="" fetchpriority="high"></div>
         </section>
         <section class="discovery" aria-labelledby="discovery-title">
           <div class="discovery-heading"><h2 id="discovery-title">С чего начнём?</h2><a href="#search">Весь каталог <i class="arrow diagonal" aria-hidden="true"></i></a></div>
           <div class="tickets">
-            <a class="ticket workshop" href="#workshops"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol layers"></i><b><i class="arrow diagonal"></i></b></div><h3>Посмотреть мастер-классы</h3><span>Керамика, акварель и кулинария</span></a>
-            <a class="ticket trial-ticket" href="#trials"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol target"></i><b><i class="arrow diagonal"></i></b></div><h3>Записаться на пробное занятие</h3><span>Первое знакомство с хобби</span></a>
+            <a class="ticket workshop" href="#workshops"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol layers"></i><b><i class="arrow diagonal"></i></b></div><h3>Творческие хобби</h3><span>Керамика, акварель и фотография</span></a>
+            <a class="ticket trial-ticket" href="#trials"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol target"></i><b><i class="arrow diagonal"></i></b></div><h3>Попробовать впервые</h3><span>Первое знакомство с хобби</span></a>
             <a class="ticket hot-ticket" href="#hot"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol bolt"></i><b><i class="arrow diagonal"></i></b></div><h3>Чем заняться на этой неделе</h3><span>Ближайшие занятия недели</span></a>
           </div>
         </section>
@@ -48,6 +50,23 @@
         <h1 id="collection-title"></h1><p id="collection-note" class="page-note"></p>
         <div id="collection-filters" class="chips" aria-label="Направление занятий"></div>
         <div id="collection-grid" class="cards"></div>
+      </section>
+      <section id="quiz" class="page-section product-quiz" hidden>
+        <a class="back" href="#top">← Главная</a>
+        <h1>Какое хобби мне подойдёт?</h1><p class="page-note">Четыре вопроса — и несколько идей из учебного каталога.</p>
+        <div class="panel"><form id="quiz-form">
+          <label>1. Что тебе интереснее?<select id="quiz-interest" required><option value="">Выбери вариант</option><option value="create">Создать что-нибудь своими руками</option><option value="move">Больше двигаться</option><option value="learn">Научиться новому навыку</option><option value="surprise">Попробовать что-нибудь неожиданное</option></select></label>
+          <label>2. Какой бюджет комфортен?<select id="quiz-budget" required><option value="">Выбери вариант</option><option value="1500">До 1 500 ₽</option><option value="2500">До 2 500 ₽</option><option value="4000">До 4 000 ₽</option><option value="any">Бюджет не принципиален</option></select></label>
+          <label>3. С кем хочешь пойти?<select id="quiz-company" required><option value="">Выбери вариант</option><option value="solo">Один или одна</option><option value="friend">С другом</option><option value="group">В компании новых людей</option><option value="any">Неважно</option></select></label>
+          <label>4. Где удобнее заниматься?<select id="quiz-where" required><option value="">Выбери вариант</option><option value="near">Рядом с домом</option><option value="center">В центре Москвы</option><option value="online">Онлайн</option><option value="any">В любом месте</option></select></label>
+          <label id="quiz-near-row" hidden>Выбери район или метро<select id="quiz-location" disabled><option value="">Выбери местоположение</option></select></label>
+          <button type="submit" class="button primary">Подобрать хобби</button>
+        </form></div>
+        <p id="quiz-message" role="status" aria-live="polite"></p><div id="quiz-results" class="cards"></div>
+      </section>
+      <section id="activity-detail" class="page-section product-detail" hidden>
+        <a id="detail-back" class="back" href="#search">← К результатам</a>
+        <h1 id="detail-title"></h1><div id="detail-body"></div>
       </section>
       <section id="account" class="page-section" hidden>
         <a class="back" href="#top">← Главная</a><h1>Личный кабинет</h1>
@@ -96,16 +115,8 @@
               <option value="Языки">Языки</option>
             </select>
           </label>
-          <label>
-            Район
-            <select id="location">
-              <option value="">Любой район</option>
-              <option value="Центральный">Центральный</option>
-              <option value="Северный">Северный</option>
-              <option value="Западный">Западный</option>
-              <option value="Онлайн">Онлайн</option>
-            </select>
-          </label>
+          <label>Формат занятия<select id="format"><option value="">Любой формат</option><option value="Очно">Очно</option><option value="Онлайн">Онлайн</option></select></label>
+          <label>Местоположение<select id="location"><option value="">Любой район или метро</option></select></label>
           <label>
             Дата не раньше
             <input id="date" type="date" />
@@ -122,6 +133,7 @@
               <input id="trial-only" type="checkbox" />
               Только пробные занятия
             </label>
+            <label class="trial-filter"><input id="friend-only" type="checkbox" /> Можно с другом</label>
           </div>
         </form>
         <p id="form-message" class="form-message" role="status"></p>
@@ -195,7 +207,7 @@
             <p class="eyebrow">Проверка продукта</p>
             <h2>Метрики MVP</h2>
           </div>
-          <button id="reset-metrics" class="button secondary" type="button">Сбросить данные</button>
+          <button id="reset-metrics" class="button secondary" type="button">Сбросить списки и метрики</button>
         </div>
         <div id="metrics-grid" class="metrics-grid"></div>
       </section>
@@ -205,6 +217,7 @@
     <div id="toast" class="toast" role="status"></div>
     <script src="mode.js"></script>
     <script src="accounts.js"></script>
+    <script src="goodok-product.js"></script>
     <script src="app.js"></script>
     <script src="profile.js"></script>
   </body>
