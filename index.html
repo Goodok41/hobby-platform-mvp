@@ -17,12 +17,13 @@
       <div class="container header-inner">
         <a class="brand" href="#top" aria-label="Goodok, главная"><i class="brand-mark" aria-hidden="true"></i>Goodok</a>
         <nav class="nav" aria-label="Основная навигация">
-          <a href="#search">Каталог</a><a href="#saved">Избранное</a><a href="#bookings">Мои записи</a>
+          <a href="#search">Каталог</a><a href="#saved">Избранное</a><a href="#bookings">Мои планы</a>
         </nav>
         <a class="account-link" href="#account"><span class="mini-avatar" aria-hidden="true">◉</span><span id="account-label">Войти</span></a>
       </div>
     </header>
     <main id="main-content" class="container" tabindex="-1">
+      <p class="demo-notice" role="note" style="padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:var(--pale);line-height:1.45"><strong>Учебная версия.</strong> Площадки, цены и автоматически обновляемые даты — демонстрационные примеры. Добавление в планы не является записью в студию.</p>
       <div id="home">
         <section class="hero" aria-labelledby="home-title">
           <div class="hero-copy">
@@ -38,7 +39,7 @@
           <div class="tickets">
             <a class="ticket workshop" href="#workshops"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol layers"></i><b><i class="arrow diagonal"></i></b></div><h3>Посмотреть мастер-классы</h3><span>Керамика, акварель и кулинария</span></a>
             <a class="ticket trial-ticket" href="#trials"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol target"></i><b><i class="arrow diagonal"></i></b></div><h3>Записаться на пробное занятие</h3><span>Первое знакомство с хобби</span></a>
-            <a class="ticket hot-ticket" href="#hot"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol bolt"></i><b><i class="arrow diagonal"></i></b></div><h3>ТОП горящих активностей</h3><span>Ближайшие занятия недели</span></a>
+            <a class="ticket hot-ticket" href="#hot"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol bolt"></i><b><i class="arrow diagonal"></i></b></div><h3>Чем заняться на этой неделе</h3><span>Ближайшие занятия недели</span></a>
           </div>
         </section>
       </div>
@@ -68,7 +69,7 @@
           <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-hint">
           <p id="avatar-hint" class="hint">JPG, PNG или WebP до 5 МБ. Картинку можно заменить в любой момент.</p>
           <button type="button" id="remove-avatar" class="text-button" hidden>Удалить аватар</button>
-          <div class="profile-links"><a href="#saved">Избранное ↗︎</a><a href="#bookings">Мои записи ↗︎</a></div>
+          <div class="profile-links"><a href="#saved">Избранное ↗︎</a><a href="#bookings">Мои планы ↗︎</a></div>
           <button type="button" id="logout" class="button secondary">Выйти из аккаунта</button>
         </div>
         <p id="account-message" role="status" aria-live="polite"></p><p id="account-mode" class="hint"></p>
@@ -163,7 +164,7 @@
         <div class="steps-grid">
           <article class="step-card"><span class="step-number">01</span><h3>Выберите параметры</h3><p>Укажите направление, район, дату и бюджет.</p></article>
           <article class="step-card"><span class="step-number">02</span><h3>Сравните занятия</h3><p>Посмотрите формат, расписание и стоимость.</p></article>
-          <article class="step-card"><span class="step-number">03</span><h3>Сохраните или запишитесь</h3><p>Добавьте понравившееся в избранное или запишитесь.</p></article>
+          <article class="step-card"><span class="step-number">03</span><h3>Сохраните или запланируйте</h3><p>Добавьте понравившееся в избранное или личные планы.</p></article>
         </div>
       </section>
 
@@ -180,8 +181,8 @@
       <section id="bookings" class="bookings-section" aria-labelledby="bookings-title">
         <div class="section-heading">
           <div>
-            <h2 id="bookings-title">Мои записи</h2>
-            <p class="bookings-description">Занятия, на которые вы записались. Чтобы выписаться и удалить занятие из этого списка, нажмите «Отменить запись».</p>
+            <h2 id="bookings-title">Мои планы</h2>
+            <p class="bookings-description">Личный список интересных занятий. Это не бронь. Даты в учебном расписании могут обновляться. Чтобы убрать занятие, нажмите «Удалить из планов».</p>
           </div>
           <a class="button outline" href="#search">Найти занятия</a>
         </div>

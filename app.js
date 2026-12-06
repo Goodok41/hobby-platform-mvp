@@ -24,13 +24,24 @@ function readStoredValue(key, fallback, validate) {
 function validActivityIds(value) {
   return Array.isArray(value) && value.every((id) => Number.isInteger(id) && activities.some((activity) => activity.id === id));
 }
-function getTodayISO() {
-  const today = new Date();
-  return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+// Weekly recurring educational templates; never a confirmed studio timetable.
+const DEMO_WEEK = 7 * 86400000;
+const demoAnchors = new Map(activities.map(a=>[a.id,a.date]));
+const moscowDay = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"});
+function getTodayISO(now = Date.now()) {
+  const p = Object.fromEntries(moscowDay.formatToParts(new Date(now)).map(x=>[x.type,x.value]));
+  return p.year+"-"+p.month+"-"+p.day;
 }
-function upcomingActivities() {
-  const today = getTodayISO();
-  return activities.filter((activity) => activity.date >= today);
+function startMs(a) { return Date.parse(a.date+"T"+a.time+":00+03:00"); }
+function isUpcoming(a, now=Date.now()) { return Number.isFinite(startMs(a)) && startMs(a)>=now; }
+function nextDemoDate(anchor,time,now=Date.now()) {
+  const start=Date.parse(anchor+"T"+time+":00+03:00");
+  if(!Number.isFinite(start)||!Number.isFinite(now))return null;
+  return getTodayISO(start+Math.max(0,Math.ceil((now-start)/DEMO_WEEK))*DEMO_WEEK);
+}
+function upcomingActivities(now=Date.now()) {
+  for(const a of activities)a.date=nextDemoDate(demoAnchors.get(a.id),a.time,now);
+  return activities.filter(a=>isUpcoming(a,now));
 }
 function isValidISODate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -71,7 +82,7 @@ function formatDate(value) {
 function card(activity) {
   const isSaved = state.saved.includes(activity.id);
   const isBooked = state.bookings.includes(activity.id);
-  const past = activity.date < getTodayISO();
+  const past = !isUpcoming(activity);
   return `<article class="card" data-id="${activity.id}">
     <span class="card-tag">${activity.category}</span>
     <h3>${activity.title}</h3>
@@ -85,7 +96,7 @@ function card(activity) {
       <span class="price">${activity.price.toLocaleString("ru-RU")} ₽</span>
       <div class="card-actions">
         <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
-        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Отменить запись" : past ? "Занятие прошло" : "Записаться"}</button>
+        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Добавить в мои планы"}</button>
       </div>
     </div>
   </article>`;
@@ -118,7 +129,7 @@ function renderResults(items) {
   $("#search-catalog-count").textContent = showingSurprise ? "Идея из каталога" : count;
   $("#result-count").textContent = count;
   let emptyMessage = "Подходящих занятий нет. Попробуйте изменить условия поиска или нажмите «Удиви меня».";
-  if (!items.length && !upcomingActivities().length) emptyMessage = "В учебном расписании пока нет новых дат. Нажмите «Удиви меня», чтобы посмотреть идеи из каталога.";
+  if (!items.length && !upcomingActivities().length) emptyMessage = "В учебном расписании пока нет предстоящих занятий.";
   resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : `<div class="empty">${emptyMessage}</div>`;
 }
 
@@ -129,7 +140,7 @@ function renderSaved() {
 
 function renderBookings() {
   const items = activities.filter((activity) => state.bookings.includes(activity.id)).sort(byDate);
-  $("#bookings-grid").innerHTML = items.length ? items.map(card).join("") : '<div class="empty">У вас пока нет записей. Найдите интересное занятие и нажмите «Записаться».</div>';
+  $("#bookings-grid").innerHTML = items.length ? items.map(card).join("") : '<div class="empty">У вас пока нет планов. Найдите интересное занятие и нажмите «Добавить в мои планы».</div>';
 }
 
 function renderCollections() {
@@ -150,7 +161,7 @@ function renderMetrics() {
   const popular = Object.entries(byCategory).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
   const averagePrice = Math.round(activities.reduce((sum, activity) => sum + activity.price, 0) / activities.length);
   const savesPerSearch = state.searches ? (savedCount / state.searches).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
-  const metrics = [[activities.length, "Занятий в каталоге"], [state.searches, "Поисковых действий"], [savedCount, "Сохранений"], [bookingCount, "Записей на занятия"], [savesPerSearch, "Сохранений на поисковое действие"], [popular, "Популярное направление"], [`${averagePrice.toLocaleString("ru-RU")} ₽`, "Средняя стоимость"]];
+  const metrics = [[activities.length, "Занятий в каталоге"], [state.searches, "Поисковых действий"], [savedCount, "Сохранений"], [bookingCount, "Занятий в планах"], [savesPerSearch, "Сохранений на поисковое действие"], [popular, "Популярное направление"], [`${averagePrice.toLocaleString("ru-RU")} ₽`, "Средняя стоимость"]];
   $("#metrics-grid").innerHTML = metrics.map(([value, label]) => `<div class="metric"><div class="metric-value">${value}</div><div class="metric-label">${label}</div></div>`).join("");
 }
 
@@ -255,23 +266,17 @@ function goToResults() {
 }
 
 function showSurprise() {
-  const ideas = activities.filter(activity => activity.surpriseReason);
-  const today = getTodayISO();
-  const upcoming = ideas.filter(activity => activity.date >= today);
-  const pool = upcoming.length ? upcoming : ideas;
-  let choices = pool.filter(activity => !seenSuggestions.has(activity.id));
-  if (!choices.length) {
-    seenSuggestions.clear();
-    choices = pool.filter(activity => activity.id !== lastSuggestionId || pool.length === 1);
-  }
-  if (!choices.length) return;
-  const selected = choices[Math.floor(Math.random() * choices.length)];
-  seenSuggestions.add(selected.id);
-  lastSuggestionId = selected.id;
-  setResults([selected], selected);
-  $("#next-surprise").hidden = pool.length === 1;
-  goToResults();
-  changeActivity("search");
+  const future = upcomingActivities();
+  const ideas = future.filter(a=>a.surpriseReason);
+  const pool = ideas.length ? ideas : future;
+  let choices = pool.filter(a=>!seenSuggestions.has(a.id));
+  if(!choices.length){seenSuggestions.clear();choices=pool.filter(a=>a.id!==lastSuggestionId||pool.length===1);}
+  if(!choices.length){setResults([],{surpriseReason:"Предстоящих идей пока нет."});$("#next-surprise").hidden=true;goToResults();return;}
+  const selected=choices[Math.floor(Math.random()*choices.length)];
+  seenSuggestions.add(selected.id);lastSuggestionId=selected.id;
+  setResults([selected],{surpriseReason:selected.surpriseReason||selected.description});
+  $("#next-surprise").hidden=pool.length===1;
+  goToResults();changeActivity("search");
 }
 
 // Render the local catalog even when an embedded preview disallows native form submission.
@@ -297,25 +302,21 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest(".save-button");
   if (button) changeActivity("saved", Number(button.dataset.id), true, "Занятие сохранено");
   const bookingButton = event.target.closest(".booking-button");
-  if (bookingButton) changeActivity("bookings", Number(bookingButton.dataset.id), true, "Занятие в ваших записях");
+  if (bookingButton) changeActivity("bookings", Number(bookingButton.dataset.id), true, "Занятие добавлено в планы. Это не бронирование.");
   const removeButton = event.target.closest(".remove-saved-button");
   if (removeButton) changeActivity("saved", Number(removeButton.dataset.id), false, "Занятие удалено из избранного");
   const cancelButton = event.target.closest(".cancel-booking-button");
-  if (cancelButton) changeActivity("bookings", Number(cancelButton.dataset.id), false, "Запись отменена");
+  if (cancelButton) changeActivity("bookings", Number(cancelButton.dataset.id), false, "Занятие удалено из планов");
 });
 
 $("#reset-metrics").addEventListener("click", () => changeActivity("reset", null, false, "Данные занятий сброшены"));
 
 // The source catalog is a dated educational fixture. Use its explicit Moscow demo clock.
-const demoStart = "2026-12-06T10:00";
-const demoEnd = "2026-12-13T10:00";
+// The weekly window follows the current Moscow clock.
 const collections = {
   workshops: {title:"Мастер-классы", note:"Практические занятия, где можно сделать что-то своими руками или освоить новый приём.", items:() => upcomingActivities().filter(a => a.workshop)},
   trials: {title:"Пробные занятия", note:"Выбери направление и запишись на первое занятие. Цена указана на карточке.", items:() => upcomingActivities().filter(a => a.trial)},
-  hot: {title:"ТОП горящих активностей", note:"Пять ближайших стартов на неделю вперёд. Деморасписание на 6 декабря 2026 года, 10:00 мск.", items:() => upcomingActivities().filter(a => {
-    const start = a.date + "T" + a.time;
-    return start >= demoStart && start < demoEnd;
-  }).sort(byDate).slice(0,5)}
+  hot: {title:"Чем заняться на этой неделе", note:"Ближайшие учебные занятия в течение семи дней по московскому времени.", items:() => {const now=Date.now();return upcomingActivities(now).filter(a=>startMs(a)<now+DEMO_WEEK).sort(byDate);}}
 };
 let categoryFilter = "";
 const route = () => window.location.hash.slice(1) || "top";
@@ -343,7 +344,7 @@ $("#collection-filters").addEventListener("click", event => {
 const pages = {top:["home","how-it-works"], "how-it-works":["how-it-works"], search:["search","results"], results:["search","results"],
   saved:["saved"], bookings:["bookings"], metrics:["metrics"], account:["account"]};
 Object.keys(collections).forEach(key => { pages[key] = ["collection"]; });
-const pageTitles = {top:"твоё место для хобби","how-it-works":"Как это работает",search:"Каталог",results:"Каталог",saved:"Избранное",bookings:"Мои записи",metrics:"Метрики",account:"Личный кабинет"};
+const pageTitles = {top:"твоё место для хобби","how-it-works":"Как это работает",search:"Каталог",results:"Каталог",saved:"Избранное",bookings:"Мои планы",metrics:"Метрики",account:"Личный кабинет"};
 function renderPage(event) {
   const key = route();
   if (key === "main-content") return;
