@@ -169,6 +169,27 @@ def run(browser, url, server):
     ctx.close()
 
 
+def check_contrast(browser, url):
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.goto(url)
+        ready(page)
+        # Reproduce an embedded viewer supplying a text fill of its own.
+        page.add_style_tag(content="body { -webkit-text-fill-color: #171815 } h3 { color: #171815 }")
+        for selector in (".hot-ticket h3", ".hot-ticket > span", ".hero-actions .primary"):
+            element = page.locator(selector)
+            element.hover()
+            expect(element).to_have_css("-webkit-text-fill-color", "rgb(255, 255, 255)")
+        for scheme in ("dark", "light"):
+            page.emulate_media(forced_colors="active", color_scheme=scheme)
+            for selector in ("#home-title", ".hot-ticket h3", ".hero-actions .primary"):
+                element = page.locator(selector)
+                expected = element.evaluate("el => getComputedStyle(el).color")
+                expect(element).to_have_css("-webkit-text-fill-color", expected)
+    finally:
+        page.close()
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"), args=["--no-sandbox"])
@@ -179,6 +200,8 @@ def main():
                 run(browser,url,server)
                 print(("SQLite" if server else "Static") + " profile and collections: PASS",flush=True)
                 if not server:
+                    check_contrast(browser, url)
+                    print("Dark surfaces and system contrast palettes: PASS", flush=True)
                     page = browser.new_page()
                     page.clock.set_fixed_time("2026-12-06T09:00:00Z")
                     page.goto(url+"tests/browser.html")
