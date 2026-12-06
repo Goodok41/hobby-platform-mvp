@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Новое хобби — MVP</title>
+    <title>Новое хобби — подберите занятие в Москве и онлайн</title>
+    <meta name="description" content="Подберите пробное или обычное занятие в Москве: очно или онлайн. Сравните направления, даты и цены в одном каталоге." />
+    <meta property="og:title" content="Новое хобби — найдите занятие по душе" />
+    <meta property="og:description" content="Пробные занятия и регулярные активности в Москве — очно и онлайн. Выберите направление и сравните цены." />
+    <meta name="theme-color" content="#f6f7fb" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -21,9 +25,31 @@
 
     <main id="top" class="container">
       <section class="hero">
-        <p class="eyebrow">MVP-платформа занятий в Москве</p>
+        <p class="eyebrow">Занятия в Москве и онлайн</p>
         <h1>Найдите занятие,<br />которое захочется попробовать</h1>
-        <p class="hero-copy">Сравните активности по интересам, времени, месту и бюджету.</p>
+        <p id="hero-copy" class="hero-copy"></p>
+        <div class="hero-actions">
+          <a class="button primary" href="#search">Подобрать занятие</a>
+          <a class="button outline" href="#how-it-works">Как это работает</a>
+        </div>
+      </section>
+
+      <section id="hero-stats" class="hero-stats" aria-label="О каталоге">
+        <div class="hero-stat"><strong id="hero-activity-count">—</strong><span>занятий в каталоге</span></div>
+        <div class="hero-stat"><strong id="hero-trial-count">—</strong><span>пробных занятий</span></div>
+        <div class="hero-stat"><strong id="hero-min-price">—</strong><span>минимальная цена</span></div>
+      </section>
+
+      <section id="quick-categories" class="quick-categories" aria-labelledby="quick-categories-title">
+        <h2 id="quick-categories-title">Выберите направление</h2>
+        <div class="quick-category-list">
+          <button class="button outline quick-category" type="button" data-category="Спорт">Спорт</button>
+          <button class="button outline quick-category" type="button" data-category="Танцы">Танцы</button>
+          <button class="button outline quick-category" type="button" data-category="Музыка">Музыка</button>
+          <button class="button outline quick-category" type="button" data-category="Творчество">Творчество</button>
+          <button class="button outline quick-category" type="button" data-category="Кулинария">Кулинария</button>
+          <button class="button outline quick-category" type="button" data-category="Языки">Языки</button>
+        </div>
       </section>
 
       <section id="search" class="panel search-panel" aria-labelledby="search-title">
@@ -32,7 +58,7 @@
             <p class="eyebrow">Шаг 1</p>
             <h2 id="search-title">Что вы хотите попробовать?</h2>
           </div>
-          <span class="status-pill">10 занятий в каталоге</span>
+          <span id="search-catalog-count" class="status-pill"></span>
         </div>
         <form id="search-form" class="filters">
           <label>
@@ -98,6 +124,20 @@
           </div>
         </div>
         <div id="results-grid" class="cards"></div>
+      </section>
+
+      <section id="how-it-works" class="panel how-it-works" aria-labelledby="how-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Всё просто</p>
+            <h2 id="how-title">Как это работает</h2>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><h3>Выберите параметры</h3><p>Укажите направление, район, дату и бюджет.</p></article>
+          <article class="step-card"><span class="step-number">02</span><h3>Сравните занятия</h3><p>Посмотрите формат, расписание и стоимость.</p></article>
+          <article class="step-card"><span class="step-number">03</span><h3>Сохраните или запишитесь</h3><p>Добавьте понравившееся в избранное или запишитесь.</p></article>
+        </div>
       </section>
 
       <section id="saved" class="saved-section">
