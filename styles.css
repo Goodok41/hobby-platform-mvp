@@ -84,3 +84,29 @@ input:focus, select:focus { outline: 3px solid var(--accent-soft); border-color:
 .bookings-description { margin: 14px 0 0; max-width: 640px; color: var(--muted); line-height: 1.5; }
 .bookings-section .section-heading > .button { flex-shrink: 0; }
 section[id] { scroll-margin-top: 110px; }
+
+
+/* Hero actions, catalogue facts and quick category entry points */
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-actions .button { display: inline-flex; align-items: center; justify-content: center; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 42px; }
+.hero-stat { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.hero-stat strong { font-size: 1.65rem; line-height: 1.1; letter-spacing: -.04em; }
+.hero-stat span { color: var(--muted); font-size: .84rem; }
+.quick-categories { margin: 0 0 42px; }
+.quick-categories h2 { font-size: 1.2rem; margin-bottom: 16px; }
+.quick-category-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.quick-category { background: var(--surface); }
+.how-it-works { margin-top: 64px; }
+.steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.step-card { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #fafaff; }
+.step-number { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-bottom: 18px; border-radius: 10px; color: var(--accent-dark); background: var(--accent-soft); font-size: .8rem; font-weight: 800; }
+.step-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.step-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .hero-actions { align-items: stretch; }
+  .hero-actions .button { flex: 1 1 100%; }
+  .hero-stats, .steps-grid { grid-template-columns: 1fr; }
+  .hero-stat { padding: 15px 18px; }
+}
