@@ -11,10 +11,37 @@ const activities = [
   { id: 10, title: "Социальные латиноамериканские танцы", category: "Танцы", location: "Центральный", format: "Очно", date: "2026-12-13", time: "17:00", price: 1600, trial: true, description: "Первый шаг в salsa и bachata в дружелюбной группе." }
 ];
 
+function readStoredValue(key, fallback, validate) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    const value = JSON.parse(raw);
+    return validate(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function validActivityIds(value) {
+  return Array.isArray(value) && value.every((id) => Number.isInteger(id) && activities.some((activity) => activity.id === id));
+}
+function getTodayISO() {
+  const today = new Date();
+  return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+}
+function upcomingActivities() {
+  const today = getTodayISO();
+  return activities.filter((activity) => activity.date >= today);
+}
+function isValidISODate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
 const state = {
-  saved: JSON.parse(localStorage.getItem("savedActivities") || "[]"),
-  bookings: JSON.parse(localStorage.getItem("bookedActivities") || "[]"),
-  searches: Number(localStorage.getItem("searchCount") || 0)
+  saved: readStoredValue("savedActivities", [], validActivityIds),
+  bookings: readStoredValue("bookedActivities", [], validActivityIds),
+  searches: readStoredValue("searchCount", 0, (value) => Number.isInteger(value) && value >= 0)
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -61,9 +88,17 @@ function sortedResults(items) {
   });
 }
 
+function resultWord(count) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (lastTwo >= 11 && lastTwo <= 14) return "вариантов";
+  if (last === 1) return "вариант";
+  if (last >= 2 && last <= 4) return "варианта";
+  return "вариантов";
+}
 function renderResults(items) {
-  $("#result-count").textContent = `${items.length} ${items.length === 1 ? "вариант" : "варианта"}`;
-  resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : '<div class="empty">По этим параметрам ничего не найдено. Попробуйте изменить условия поиска.</div>';
+  $("#result-count").textContent = `${items.length} ${resultWord(items.length)}`;
+  resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : '<div class="empty">Подходящих занятий на сегодня и позже не найдено. Попробуйте изменить условия поиска.</div>';
 }
 
 function renderSaved() {
@@ -92,8 +127,8 @@ function renderMetrics() {
   }, {});
   const popular = Object.entries(byCategory).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
   const averagePrice = Math.round(activities.reduce((sum, activity) => sum + activity.price, 0) / activities.length);
-  const conversion = state.searches ? `${Math.round((savedCount / state.searches) * 100)}%` : "0%";
-  const metrics = [[activities.length, "Занятий в каталоге"], [state.searches, "Поисковых действий"], [savedCount, "Сохранений"], [bookingCount, "Записей на занятия"], [conversion, "Конверсия поиска в сохранение"], [popular, "Популярное направление"], [`${averagePrice.toLocaleString("ru-RU")} ₽`, "Средняя стоимость"]];
+  const savesPerSearch = state.searches ? (savedCount / state.searches).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
+  const metrics = [[activities.length, "Занятий в каталоге"], [state.searches, "Поисковых действий"], [savedCount, "Сохранений"], [bookingCount, "Записей на занятия"], [savesPerSearch, "Сохранений на поисковое действие"], [popular, "Популярное направление"], [`${averagePrice.toLocaleString("ru-RU")} ₽`, "Средняя стоимость"]];
   $("#metrics-grid").innerHTML = metrics.map(([value, label]) => `<div class="metric"><div class="metric-value">${value}</div><div class="metric-label">${label}</div></div>`).join("");
 }
 
@@ -146,7 +181,7 @@ function cancelBooking(id) {
   toast("Запись отменена");
 }
 
-let currentResults = activities;
+let currentResults = upcomingActivities();
 let lastSurpriseId = null;
 $("#search-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -154,14 +189,22 @@ $("#search-form").addEventListener("submit", (event) => {
   const location = $("#location").value;
   const date = $("#date").value;
   const trialOnly = $("#trial-only").checked;
-  const maxPriceValue = $("#max-price").value;
-  const maxPrice = maxPriceValue ? Number(maxPriceValue) : Infinity;
+  const maxPriceValue = $("#max-price").value.trim();
+  const maxPrice = maxPriceValue === "" ? Infinity : Number(maxPriceValue);
   const message = $("#form-message");
-  if (maxPriceValue && maxPrice < 0) {
-    message.textContent = "Укажите корректную максимальную стоимость.";
+  const allowedCategories = ["Спорт", "Танцы", "Музыка", "Творчество", "Кулинария", "Языки"];
+  const allowedLocations = ["Центральный", "Северный", "Западный", "Онлайн"];
+  if ((category && !allowedCategories.includes(category)) || (location && !allowedLocations.includes(location)) || (date && !isValidISODate(date)) || (maxPriceValue !== "" && (!Number.isFinite(maxPrice) || maxPrice < 0))) {
+    message.textContent = "Проверьте фильтры: выберите значение из списка, корректную дату и неотрицательную максимальную стоимость.";
     return;
   }
-  const matches = activities.filter((activity) => (!category || activity.category === category) && (!location || activity.location === location || activity.format === location) && (!date || activity.date === date) && activity.price <= maxPrice && (!trialOnly || activity.trial));
+  const matches = upcomingActivities().filter((activity) =>
+    (!category || activity.category === category)
+    && (!location || activity.location === location || activity.format === location)
+    && (!date || activity.date >= date)
+    && activity.price <= maxPrice
+    && (!trialOnly || activity.trial)
+  );
   message.textContent = "";
   if (event.submitter?.id === "surprise-button") {
     const alternatives = matches.filter((activity) => activity.id !== lastSurpriseId);
@@ -169,17 +212,20 @@ $("#search-form").addEventListener("submit", (event) => {
     const selected = candidates[Math.floor(Math.random() * candidates.length)];
     currentResults = selected ? [selected] : [];
     if (selected) lastSurpriseId = selected.id;
-    if (matches.length === 1) {
-      message.textContent = "По этим параметрам подходит только одно занятие. Измените условия поиска, чтобы получить другой вариант.";
-    }
-  } else {
-    currentResults = matches;
-  }
+    if (matches.length === 1) message.textContent = "По этим параметрам подходит только одно занятие. Измените условия поиска, чтобы получить другой вариант.";
+  } else currentResults = matches;
   state.searches += 1;
   persist();
   renderResults(currentResults);
   renderMetrics();
   $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("#reset-filters").addEventListener("click", () => {
+  $("#search-form").reset();
+  $("#form-message").textContent = "";
+  lastSurpriseId = null;
+  currentResults = upcomingActivities();
+  renderResults(currentResults);
 });
 
 $("#sort-order").addEventListener("change", () => renderResults(currentResults));
