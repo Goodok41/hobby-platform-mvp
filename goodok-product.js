@@ -12,15 +12,29 @@ const GoodokProduct = (function productFactory(){
     7:[true,true,true,true,60,null,null,'Удобная спортивная одежда','Фили-Давыдково','Славянский бульвар',['move']],
     8:[true,true,true,true,90,true,null,null,'Сокол','Сокол',['create','learn']],
     9:[true,null,true,true,60,null,null,'Камера или смартфон',null,null,['create','learn']],
-    10:[true,true,true,true,75,null,null,'Удобная обувь','Пресненский','Улица 1905 года',['move','learn']]
+    10:[true,true,true,true,75,null,null,'Удобная обувь','Пресненский','Улица 1905 года',['move','learn']],
+    11:[true,true,true,true,90,false,'Доплат нет; камера своя','Смартфон или камера, удобная обувь','Тверской','Тверская',['create','learn']],
+    12:[true,true,true,true,60,true,'Без дополнительных расходов','Компьютер и интернет',null,null,['learn']],
+    13:[true,true,true,true,90,true,'Без дополнительных расходов','Удобная одежда','Сокол','Сокол',['create','learn']],
+    14:[true,true,true,true,120,true,'Материалы входят в стоимость','Ничего: набор выдаётся','Дорогомилово','Киевская',['create','learn']],
+    15:[true,true,true,true,60,true,'Без дополнительных расходов','Спортивная одежда и сменная обувь','Фили-Давыдково','Славянский бульвар',['move','learn']],
+    16:[true,true,true,true,120,false,'Продукты около 500 ₽, покупаются самостоятельно','Мука, дрожжи, молоко, масло, сахар, корица; духовка',null,null,['create','learn']],
+    17:[true,true,true,true,60,true,'Без дополнительных расходов','Вода и удобная одежда','Аэропорт','Аэропорт',['create','learn']],
+    18:[true,true,true,true,90,true,'Цветы и упаковка входят в стоимость','Ничего: инструменты выдаются','Пресненский','Улица 1905 года',['create','learn']],
+    19:[true,true,true,true,90,false,'Свои бумага и карандаш','Бумага, карандаш, ластик и интернет',null,null,['create','learn']],
+    20:[true,true,true,true,90,true,'Без дополнительных расходов','Ничего: доски предоставляются','Таганский','Таганская',['learn']]
+
   };
   const keys=['beginner','friend','solo','group','duration','materials','extra','bring','district','metro','interests'];
-  function enrich(items){return items.map(a=>({...Object.fromEntries(keys.map((k,i)=>[k,examples[a.id]?.[i]??null])),...a,firstPrice:Number.isFinite(a.price)?a.price:null,specialPrice:null,cancellation:null,bookingUrl:null,demo:true,interests:examples[a.id]?.[10]||[]}));}
+  function enrich(items){return items.map(a=>({...Object.fromEntries(keys.map((k,i)=>[k,examples[a.id]?.[i]??null])),...a,firstPrice:Number.isFinite(a.price)?a.price:null,specialPrice:null,cancellation:a.id > 10 ? "Демо-план можно удалить в любой момент; реальная запись не создаётся" : null,venue:a.venue || ({11:"Учебная фотопрогулка",12:"Демо-шахматный клуб онлайн",13:"Учебная театральная студия",14:"Демо-мастерская вышивки",15:"Учебный танцевальный зал",16:"Демо-кухня онлайн",17:"Учебная вокальная студия",18:"Демо-мастерская цветов",19:"Демо-урок рисования онлайн",20:"Учебный шахматный клуб"})[a.id],bookingUrl:null,demo:true,interests:examples[a.id]?.[10]||[]}));}
   function start(a){return Date.parse(`${a.date}T${a.time}:00+03:00`)}
   function future(a,now=Date.now()){return Number.isFinite(start(a))&&start(a)>=now;}
   function locations(items){return [...new Set(items.filter(a=>a.format==='Очно').flatMap(a=>[a.location,a.district,a.metro]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));}
+  const normalize = value => String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g,'е').trim();
+  const timePeriod = time => Number(time.split(':')[0]) < 12 ? 'morning' : Number(time.split(':')[0]) < 18 ? 'afternoon' : 'evening';
   function filter(items,f={},now=Date.now()){
-    return items.filter(a=>future(a,now)&&(!f.category||a.category===f.category)&&(!f.format||a.format===f.format)&&(!f.location||f.format==='Онлайн'||(a.format==='Очно'&&[a.location,a.district,a.metro].includes(f.location)))&&(!f.date||a.date>=f.date)&&Number.isFinite(a.firstPrice)&&a.firstPrice<=(f.maxPrice??Infinity)&&(!f.trialOnly||a.trial===true)&&(!f.friendOnly||a.friend===true));
+    const words = normalize(f.query).split(/\s+/).filter(Boolean);
+    return items.filter(a=>future(a,now)&&words.every(word=>normalize(`${a.title} ${a.description} ${a.category}`).includes(word))&&(!f.timePeriod||timePeriod(a.time)===f.timePeriod)&&(!f.weekendsOnly||[0,6].includes(new Date(a.date+'T12:00:00Z').getUTCDay()))&&(!f.category||a.category===f.category)&&(!f.format||a.format===f.format)&&(!f.location||f.format==='Онлайн'||(a.format==='Очно'&&[a.location,a.district,a.metro].includes(f.location)))&&(!f.date||a.date>=f.date)&&Number.isFinite(a.firstPrice)&&a.firstPrice<=(f.maxPrice??Infinity)&&(!f.trialOnly||a.trial===true)&&(!f.friendOnly||a.friend===true));
   }
   function recommend(items,q,now=Date.now()){
     if(q.where==='near'&&!q.location)return [];
@@ -30,8 +44,8 @@ const GoodokProduct = (function productFactory(){
       .sort((a,b)=>Number(b.beginner===true)-Number(a.beginner===true)||start(a)-start(b)||a.firstPrice-b.firstPrice||a.id-b.id).slice(0,3)
       .map(a=>({activity:a,reason:[reason[q.interest],q.company==='friend'?'можно с другом':q.company==='solo'?'можно одному':q.company==='group'?'групповой формат':'',q.where==='online'?'онлайн':q.where==='center'?'в центре Москвы':q.where==='near'?`район или метро: ${q.location}`:'',Number.isFinite(q.maxPrice)?`в пределах ${q.maxPrice.toLocaleString('ru-RU')} ₽`:null,a.beginner===true?'подходит новичкам':null].filter(Boolean).join(' · ')}));
   }
-  const art={'Творчество':'creative','Спорт':'sport','Танцы':'dance','Музыка':'music','Кулинария':'cooking','Языки':'language'};
-  const image=a=>`assets/goodok-${art[a.category]||'creative'}.svg`;
+  const art={'Творчество':'creative','Спорт':'sport','Танцы':'dance','Музыка':'music','Кулинария':'cooking','Языки':'language','Фотография':'photo','Шахматы':'chess','Театр':'theatre','Рукоделие':'craft','Флористика':'flowers'};
+  const image=a=>`assets/goodok-${(a.id === 9 ? 'photo' : [8,19].includes(a.id) ? 'drawing' : art[a.category])||'creative'}.svg`;
   const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const yesNo=v=>v===true?'Да':v===false?'Нет':'Уточняется';
   const money=v=>Number.isFinite(v)?`${v.toLocaleString('ru-RU')} ₽`:'Уточняется';
@@ -64,6 +78,14 @@ const GoodokProduct = (function productFactory(){
     const avg=all.length?(all.reduce((s,r)=>s+r.overall,0)/all.length).toLocaleString('ru-RU',{maximumFractionDigits:1}):null;
     return `<section class="panel local-reviews"><h2>Отзывы и рейтинг</h2><p class="hint">Отзывы введены пользователями этого браузера. Посещение не подтверждено; данные не синхронизируются между устройствами.</p><p><strong>${avg?`${avg} / 5 · оценок: ${all.length}`:'Пока нет отзывов'}</strong></p>${all.map(r=>`<article class="local-review"><strong>${r.overall} / 5</strong><p>${escape(r.comment||'Без комментария')}</p><p class="hint">Посещение не подтверждено · ${ratingKeys.slice(1).map((k,i)=>`${ratingLabels[i+1]}: ${r[k]}/5`).join(' · ')}</p></article>`).join('')}<form id="review-form" data-activity="${a.id}"><h3>${mine?'Изменить свой отзыв':'Оставить отзыв'}</h3>${ratingKeys.map((k,i)=>`<label>${ratingLabels[i]}<select name="${k}" required><option value="">Выберите оценку</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${mine?.[k]===n?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}<label>Комментарий<textarea name="comment" maxlength="600" rows="3">${escape(mine?.comment||'')}</textarea></label><button class="button primary" type="submit">Сохранить отзыв</button></form></section>`;
   }
-  return {enrich,start,future,locations,filter,recommend,image,escape,yesNo,money,badges,detailFields,stats,track,resetStats,saveReview,reviews,reviewMarkup};
+  function related(items,activity,now=Date.now()) {
+    const score = other => (other.category===activity.category?4:0)+(other.format===activity.format?1:0)+(Math.abs(other.firstPrice-activity.firstPrice)<=700?2:0);
+    return items.filter(a=>a.id!==activity.id&&future(a,now)&&score(a)>0).sort((a,b)=>score(b)-score(a)||a.id-b.id).slice(0,3);
+  }
+  const historyKey = owner => 'goodok.history.v1:'+encodeURIComponent(owner||'guest');
+  const history = owner => read(historyKey(owner),[],v=>Array.isArray(v)&&v.every(Number.isInteger));
+  const remember = (owner,id) => write(historyKey(owner),[id,...history(owner).filter(value=>value!==id)].slice(0,6));
+  const clearHistory = owner => write(historyKey(owner),[]);
+  return {related,history,remember,clearHistory,timePeriod,enrich,start,future,locations,filter,recommend,image,escape,yesNo,money,badges,detailFields,stats,track,resetStats,saveReview,reviews,reviewMarkup};
 })();
 if(typeof module==='object'&&module.exports)module.exports=GoodokProduct;

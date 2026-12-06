@@ -103,6 +103,8 @@
           <span id="search-catalog-count" class="status-pill" role="status"></span>
         </div>
         <form id="search-form" class="filters">
+          <label class="keyword-filter">Название или ключевое слово<input id="query" type="search" placeholder="Например, рисование" /></label>
+          <label>Время по Москве<select id="time-period"><option value="">Любое время</option><option value="morning">Утром · до 12:00</option><option value="afternoon">Днём · 12:00–17:59</option><option value="evening">Вечером · с 18:00</option></select></label>
           <label>
             Направление
             <select id="category">
@@ -133,6 +135,7 @@
               <input id="trial-only" type="checkbox" />
               Только пробные занятия
             </label>
+            <label class="trial-filter"><input id="weekends-only" type="checkbox" /> Только выходные · сб и вс</label>
             <label class="trial-filter"><input id="friend-only" type="checkbox" /> Можно с другом</label>
           </div>
         </form>
@@ -190,14 +193,28 @@
         <div id="saved-grid" class="cards"></div>
       </section>
 
+      <section id="recent" class="page-section" hidden aria-labelledby="recent-title">
+        <div class="section-heading"><h2 id="recent-title">Вы недавно смотрели</h2><button class="button secondary" id="clear-history" type="button">Очистить историю</button></div>
+        <p class="hint">Последние шесть занятий. История сохраняется для текущего профиля в этом браузере.</p>
+        <div id="recent-grid" class="cards"></div>
+      </section>
+
       <section id="bookings" class="bookings-section" aria-labelledby="bookings-title">
         <div class="section-heading">
           <div>
             <h2 id="bookings-title">Мои планы</h2>
-            <p class="bookings-description">Личный список интересных занятий. Это не бронь. Даты в учебном расписании могут обновляться. Чтобы убрать занятие, нажмите «Удалить из планов».</p>
+            <p class="bookings-description">Личный список интересных занятий. Это не бронь. Выбранные дата и время сохраняются и не сдвигаются вместе с учебным расписанием. Чтобы убрать занятие, нажмите «Удалить из планов».</p>
           </div>
           <a class="button outline" href="#search">Найти занятия</a>
         </div>
+        <div class="panel calendar" aria-label="Календарь моих планов">
+          <div class="calendar-toolbar"><button id="previous-month" class="button secondary" type="button" aria-label="Предыдущий месяц">←</button><h3 id="calendar-month" aria-live="polite"></h3><button id="next-month" class="button secondary" type="button" aria-label="Следующий месяц">→</button></div>
+          <div class="calendar-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+          <div id="calendar-days" class="calendar-days"></div>
+          <p class="hint">Точка под датой — запланированное занятие. Время московское.</p>
+          <button id="all-plans" class="button outline" type="button">Все мои занятия</button>
+        </div>
+        <p id="selected-plan-day" role="status"></p>
         <div id="bookings-grid" class="cards" aria-live="polite"></div>
       </section>
 
@@ -215,6 +232,10 @@
 
     <footer class="container site-footer"><a class="brand" href="#top">Goodok</a><span>Учебная афиша Москвы</span><a href="#metrics">Метрики MVP</a></footer>
     <div id="toast" class="toast" role="status"></div>
+    <aside id="share-fallback" class="panel share-panel" hidden aria-label="Поделиться занятием">
+      <label>Ссылка на занятие — выделите и скопируйте<input id="share-url" readonly /></label>
+      <button id="close-share" class="button secondary" type="button">Закрыть</button>
+    </aside>
     <script src="mode.js"></script>
     <script src="accounts.js"></script>
     <script src="goodok-product.js"></script>

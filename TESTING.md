@@ -171,3 +171,26 @@ Smoke-тест запуска исходного `app.js` с mock DOM/localStora
 ### Интеграционный прогон (Екатерина Прокошина)
 
 **PASS — 56 утверждений** на исходниках ветки, выполнено в JS-среде с эмуляцией DOM/localStorage: initial 10 future sessions; past same-day slot moved to next week; Russian declension; combined filters; detail route and conditions; save and plan; no duplicate plans; return retains filters; empty result; online filter; unknown friend excluded; invalid date; invalid budget; surprise 1; surprise 2; surprise 3; surprise 4; surprise 5; surprise 6; surprise 7; surprise 8; surprise 9; surprise 10; surprise 11; surprise 12; surprise 13; surprise 14; surprise 15; surprise 16; surprise 17; surprise 18; surprise 19; surprise 20; restore last filtered results; quiz rules and explanation; quiz empty; creative collection; trial collection; weekly collection exact 7-day window; no fake ratings; invalid rating; review persisted; review escaping; actual success metric and profile isolation; reinitialization persists local data; cancel preserves favorites; remove favorite; corrupt storage fallback; catalog survives beyond fixture; date lower bound; sort ascending; sort descending; sort date; reset filter controls; switch profile state; restore guest state; 20 последовательных случайных рекомендаций. Это не реальный браузер. Старые тесты адаптированы под динамические даты и новые названия. Добавлен отдельный Playwright-сценарий. Фактический результат браузерного прогона и публикации на момент коммита ещё неизвестен.
+
+## Календарь и расширение каталога — 2026-12-06
+
+Проверено поверх актуальной версии Goodok (`0390bfb`) в ветке `feature/maria-improvements-v2`.
+
+| Проверка | Результат |
+|---|---|
+| `tests/search.js` — 69 утверждений, выполнены в Chromium через `tests/discovery-browser.py` | PASS: прежние сценарии, ключевые слова, комбинация всех фильтров, границы 12:00/18:00, выходные, история, рекомендации и фиксированные даты |
+| `python tests/server-dates.py` — 4 теста стандартной библиотеки | PASS: миграция старой схемы, повторный запуск миграции, неизменность даты при повторном добавлении, удаление/сброс, проверка даты/времени и владельца |
+| `python tests/discovery-browser.py`, статический и SQLite-режимы | PASS: календарь, пустой день, смена месяца/года, история и её очистка, профили, прямые ссылки, рекомендации, иллюстрации и мобильная вёрстка |
+| Часы переведены с декабря 2026 на январь, март, апрель и май 2027 | Даты гостевых и профильных планов не меняются после перезагрузки; серверная дата совпадает на втором устройстве/втором браузерном контексте |
+| Старые записи IndexedDB и SQLite без даты | При первом чтении фиксируется текущий старт; следующие перезагрузки и изменение часов не сдвигают его |
+| «Поделиться» | Проверены успешный ответ Clipboard API и отказ через подмену API; при отказе доступно поле с точной ссылкой и закрытие по Escape |
+| `python tests/goodok-product-browser.py` | PASS: отзывы, анкета, метрики, поиск, фильтры, планы, сохранения, профили и отсутствие JS-ошибок |
+| `python tests/goodok.py` | PASS: локальные и серверные аккаунты, аватары, подборки, встроенный просмотр, Enter, контраст и `tests/browser.html` |
+| Адаптивность новых разделов | Без горизонтального переполнения на 320, 375, 600, 850 и 1200 px; визуально проверены каталог и мобильный календарь |
+| `git diff --check` | Без ошибок |
+
+Ожидания прежних тестов обновлены для 20 занятий и действующего еженедельного расписания. В `tests/browser.html` фиксированная задержка перехода заменена ожиданием видимости нужного раздела: на расширенном каталоге 100 мс иногда не хватало.
+
+Среда проверки: Google Chrome через Playwright 1.51.0, временные профили и отдельные SQLite-базы. Node в локальной среде отсутствует, поэтому функция интеграционных проверок из `tests/search.js` выполнена браузерным JS-движком; CI продолжает запускать тот же файл через Node. Новые проверки добавлены в workflow. Safari и физические телефоны не проверялись.
+
+Повторение: установите зависимости по README, затем выполните перечисленные Python-команды. Для своего Chrome можно задать `CHROMIUM` для `goodok.py`/`discovery-browser.py` и `CHROMIUM_PATH` для `goodok-product-browser.py`. Встроенный тест `tests/browser.html` запускайте только на отдельном тестовом origin: он сбрасывает тестовые пользовательские списки.

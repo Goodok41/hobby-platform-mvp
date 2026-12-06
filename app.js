@@ -6,9 +6,19 @@ const activities = GoodokProduct.enrich([
   { id: 5, venue: "Гитарная студия", title: "Гитара с нуля", category: "Музыка", location: "Центральный", format: "Очно", date: "2026-12-08", time: "18:30", price: 2200, trial: false, description: "Освойте первые аккорды и сыграйте простую песню." },
   { id: 6, surpriseReason: "Здесь вы сами приготовите свежую пасту для своего ужина.", venue: "Кулинарная мастерская", workshop: true, title: "Паста своими руками", category: "Кулинария", location: "Центральный", format: "Очно", date: "2026-12-09", time: "19:00", price: 2900, trial: false, description: "Приготовьте свежую пасту и поужинайте результатом." },
   { id: 7, venue: "Зал йоги", title: "Йога для начинающих", category: "Спорт", location: "Западный", format: "Очно", date: "2026-12-10", time: "08:30", price: 1200, trial: true, description: "Спокойная практика для знакомства с основами йоги." },
-  { id: 8, surpriseReason: "Попробуйте передать характер города несколькими акварельными штрихами.", venue: "Арт-мастерская", workshop: true, title: "Акварельный скетчинг", category: "Творчество", location: "Северный", format: "Очно", date: "2026-12-11", time: "15:00", price: 1700, trial: true, description: "Создайте городской скетч акварелью с преподавателем." },
+  { id: 8, surpriseReason: "Попробуйте передать характер города несколькими акварельными штрихами.", venue: "Арт-мастерская", workshop: true, title: "Акварельный скетчинг", category: "Творчество", location: "Северный", format: "Очно", date: "2026-12-11", time: "15:00", price: 1700, trial: true, description: "Рисование: создайте городской скетч акварелью с преподавателем." },
   { id: 9, venue: "Онлайн-фотошкола", workshop: true, title: "Основы фотографии", category: "Творчество", location: "Онлайн", format: "Онлайн", date: "2026-12-12", time: "13:00", price: 1300, trial: false, description: "Разберитесь с композицией и настройками камеры." },
-  { id: 10, surpriseReason: "За одно занятие вы попробуете два танца — сальсу и бачату.", venue: "Танцевальный зал", title: "Социальные латиноамериканские танцы", category: "Танцы", location: "Центральный", format: "Очно", date: "2026-12-13", time: "17:00", price: 1600, trial: true, description: "Первый шаг в salsa и bachata в дружелюбной группе." }
+  { id: 10, surpriseReason: "За одно занятие вы попробуете два танца — сальсу и бачату.", venue: "Танцевальный зал", title: "Социальные латиноамериканские танцы", category: "Танцы", location: "Центральный", format: "Очно", date: "2026-12-13", time: "17:00", price: 1600, trial: true, description: "Первый шаг в salsa и bachata в дружелюбной группе." },
+  { id: 11, title: "Фотопрогулка: город в кадре", category: "Фотография", location: "Центральный", format: "Очно", date: "2026-12-19", time: "10:00", price: 1400, trial: true, description: "Учимся замечать свет и композицию. Подойдёт камера смартфона." },
+  { id: 12, title: "Шахматы: первая партия", category: "Шахматы", location: "Онлайн", format: "Онлайн", date: "2026-12-20", time: "11:00", price: 0, trial: true, description: "Правила, простые тактики и первая учебная партия для новичков." },
+  { id: 13, title: "Театральная импровизация", category: "Театр", location: "Северный", format: "Очно", date: "2026-12-21", time: "19:00", price: 1900, trial: false, description: "Упражнения на внимание, сценическую речь и свободное общение." },
+  { id: 14, title: "Вышивка: ботанические мотивы", category: "Рукоделие", location: "Западный", format: "Очно", date: "2026-12-19", time: "14:00", price: 1100, trial: false, description: "Освойте базовые стежки и создайте маленькую вышивку. Материалы включены." },
+  { id: 15, title: "Танцы: основы хип-хопа", category: "Танцы", location: "Западный", format: "Очно", date: "2026-12-22", time: "18:00", price: 800, trial: true, description: "Ритм, базовые движения и короткая связка для начинающих." },
+  { id: 16, title: "Домашняя выпечка: булочки с корицей", category: "Кулинария", location: "Онлайн", format: "Онлайн", date: "2026-12-20", time: "15:00", price: 700, trial: false, description: "Замесите тесто и испеките ароматные булочки на своей кухне. Продукты приобретаются отдельно." },
+  { id: 17, title: "Вокал: знакомство со своим голосом", category: "Музыка", location: "Северный", format: "Очно", date: "2026-12-23", time: "18:30", price: 1600, trial: true, description: "Дыхание, мягкая распевка и первые вокальные упражнения без опыта." },
+  { id: 18, title: "Флористика: сезонный букет", category: "Флористика", location: "Центральный", format: "Очно", date: "2026-12-26", time: "12:00", price: 3200, trial: false, description: "Соберите букет и узнайте основы сочетания цветов. Материалы включены." },
+  { id: 19, title: "Рисование карандашом с нуля", category: "Творчество", location: "Онлайн", format: "Онлайн", date: "2026-12-26", time: "09:00", price: 600, trial: true, description: "Линия, форма и светотень: нарисуйте свой первый натюрморт. Нужны бумага и карандаш." },
+  { id: 20, title: "Шахматы: тактика для начинающих", category: "Шахматы", location: "Центральный", format: "Очно", date: "2026-12-27", time: "16:00", price: 950, trial: false, description: "Разберите двойной удар, связку и короткие комбинации за игровой доской." }
 ]);
 
 function readStoredValue(key, fallback, validate) {
@@ -53,16 +63,24 @@ function guestState() {
   return {
     saved: readStoredValue("savedActivities", [], validActivityIds),
     bookings: readStoredValue("bookedActivities", [], validActivityIds),
+    bookingDates: readStoredValue("bookingDates", {}, value => value && typeof value === "object" && !Array.isArray(value)),
     searches: readStoredValue("searchCount", 0, (value) => Number.isInteger(value) && value >= 0)
   };
 }
 const state = guestState();
 let activeProfile = null;
 let accountLoading = false;
+let sessionRestored = false;
 function applyProfile(profile) {
   activeProfile = profile;
-  const {saved, bookings, searches} = profile || guestState();
-  Object.assign(state, {saved, bookings, searches});
+  sessionRestored = true;
+  const {saved, bookings, searches, bookingDates} = profile || guestState();
+  Object.assign(state, {saved, bookings, searches, bookingDates: bookingDates || {}});
+  selectedPlanDay = "";
+  restoreBookingDates();
+  migrateProfileDates();
+  const viewedId = detailId(route());
+  if (viewedId !== null) recordView(viewedId);
   renderCollections();
 }
 
@@ -74,10 +92,13 @@ function renderHeroStats() {
   $("#hero-copy").textContent = "Открой новые занятия в Москве. Сравни цены, условия первого посещения и выбери, куда отправиться — одному или с друзьями.";
 }
 function formatDate(value) {
-  return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" }).format(new Date(`${value}T12:00:00`));
+  return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T12:00:00`));
 }
 
-function card(activity, detailed = false) {
+function card(activity, detailed = false, planned = false) {
+  const schedule = state.bookingDates[activity.id];
+  const usePlanDate = planned === true || detailed === true;
+  if (usePlanDate && state.bookings.includes(activity.id) && validSchedule(schedule)) activity = {...activity, ...schedule};
   const isSaved = state.saved.includes(activity.id);
   const isBooked = state.bookings.includes(activity.id);
   const past = !isUpcoming(activity);
@@ -90,14 +111,16 @@ function card(activity, detailed = false) {
     <div class="card-meta">
       <span class="venue">${activity.venue} · ${activity.format === "Онлайн" ? "онлайн" : [activity.district || activity.location, activity.metro ? "м. " + activity.metro : ""].filter(Boolean).join(" · ")}</span>
       <time datetime="${activity.date}T${activity.time}:00+03:00">${formatDate(activity.date)} · ${activity.time} мск</time>
+      ${isBooked && validSchedule(schedule) ? `<span class="hint">${usePlanDate ? 'Дата сохранена в ваших планах' : `В ваших планах: ${formatDate(schedule.date)} · ${schedule.time} мск`}</span>` : ""}
       ${activity.trial ? '<span class="trial">Пробное занятие</span>' : ""}
     </div>
     <div class="card-footer">
       <span class="price">${GoodokProduct.money(activity.firstPrice)}<small>первое посещение</small></span>
       <div class="card-actions">
+        <button class="button secondary share-button" data-id="${activity.id}" type="button">Поделиться</button>
         ${detailed === true ? "" : `<a class="button secondary detail-link" href="#activity-${activity.id}">Подробнее</a>`}
         <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
-        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Добавить в мои планы"}</button>
+        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" data-date="${activity.date}" data-time="${activity.time}" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Добавить в мои планы"}</button>
       </div>
     </div>
   </article>`;
@@ -140,14 +163,19 @@ function renderSaved() {
 }
 
 function renderBookings() {
-  const items = activities.filter((activity) => state.bookings.includes(activity.id)).sort(byDate);
-  $("#bookings-grid").innerHTML = items.length ? items.map(card).join("") : '<div class="empty">У вас пока нет планов. Найдите интересное занятие и нажмите «Добавить в мои планы».</div>';
+  renderCalendar();
+  const items = activities.filter(activity => state.bookings.includes(activity.id))
+    .map(activity => ({...activity, ...state.bookingDates[activity.id]}))
+    .filter(activity => !selectedPlanDay || activity.date === selectedPlanDay).sort(byDate);
+  $("#selected-plan-day").textContent = selectedPlanDay ? `Занятия на ${formatDate(selectedPlanDay)}` : "Все мои занятия";
+  $("#bookings-grid").innerHTML = items.length ? items.map(activity=>card(activity,false,true)).join("") : `<div class="empty">${selectedPlanDay ? 'На этот день занятий нет. Выберите другую дату или покажите все планы.' : 'У вас пока нет планов. Найдите интересное занятие и нажмите «Добавить в мои планы».'}</div>`;
 }
 
 function renderCollections() {
   renderResults(currentResults);
   renderSaved();
   renderBookings();
+  renderRecent();
   renderMetrics();
   if (Object.hasOwn(collections,route())) renderCollection();
   if (detailId(route()) !== null) renderDetail(detailId(route()));
@@ -175,6 +203,7 @@ function renderMetrics() {
 function persist() {
   localStorage.setItem("savedActivities", JSON.stringify(state.saved));
   localStorage.setItem("bookedActivities", JSON.stringify(state.bookings));
+  localStorage.setItem("bookingDates", JSON.stringify(state.bookingDates));
   localStorage.setItem("searchCount", String(state.searches));
 }
 
@@ -186,15 +215,19 @@ function toast(message) {
 }
 
 let accountWrites = Promise.resolve();
-function changeActivity(kind, id, add, success) {
+function changeActivity(kind, id, add, success, chosenSchedule) {
+  const activity = activities.find(a => a.id === id);
+  const schedule = kind === "bookings" && add ? (chosenSchedule || (activity && {date:activity.date, time:activity.time})) : null;
+  if (kind === "bookings" && add && !validSchedule(schedule)) return;
   if (accountLoading) { toast("Загружаем профиль. Повторите действие через секунду."); return; }
   if (activeProfile) {
     const owner = activeProfile.email;
     accountWrites = accountWrites.then(async () => {
       if (activeProfile?.email !== owner) return;
-      const profile = await window.goodokAccounts.request("activity", {owner,kind,id,add});
+      const profile = await window.goodokAccounts.request("activity", {owner,kind,id,add,schedule});
       if (activeProfile?.email !== owner) return;
-      Object.assign(state, {saved:profile.saved, bookings:profile.bookings, searches:profile.searches});
+      Object.assign(state, {saved:profile.saved, bookings:profile.bookings, searches:profile.searches, bookingDates:profile.bookingDates || {}});
+      restoreBookingDates();
       if (kind === "search") GoodokProduct.track(ownerKey(),add);
       if (kind === "reset") GoodokProduct.resetStats(ownerKey());
       renderCollections();
@@ -202,10 +235,14 @@ function changeActivity(kind, id, add, success) {
     }).catch(error => toast(error.message || "Не удалось сохранить действие."));
     return;
   }
-  if (kind === "reset") Object.assign(state, {saved:[], bookings:[], searches:0});
+  if (kind === "reset") Object.assign(state, {saved:[], bookings:[], searches:0, bookingDates:{}});
   else if (kind === "search") state.searches++;
   else if (add && !state[kind].includes(id)) state[kind].push(id);
   else if (!add) state[kind] = state[kind].filter(value => value !== id);
+  if (kind === "bookings") {
+    if (add && !validSchedule(state.bookingDates[id])) state.bookingDates[id] = {...schedule};
+    if (!add) delete state.bookingDates[id];
+  }
   try {
     persist();
   } catch (error) {
@@ -241,6 +278,9 @@ function setResults(items, suggestion = null) {
 function submitSearch(event) {
   event.preventDefault();
   if (!searchForm.reportValidity()) return;
+  const query = $("#query").value;
+  const timePeriod = $("#time-period").value;
+  const weekendsOnly = $("#weekends-only").checked;
   const category = $("#category").value;
   const location = $("#location").value;
   const date = $("#date").value;
@@ -261,7 +301,7 @@ function submitSearch(event) {
     formMessage.textContent = error;
     return;
   }
-  lastSearchResults = GoodokProduct.filter(upcomingActivities(),{category,location,format,date,maxPrice,trialOnly,friendOnly});
+  lastSearchResults = GoodokProduct.filter(upcomingActivities(),{category,location,format,date,maxPrice,trialOnly,friendOnly,query,timePeriod,weekendsOnly});
   setResults(lastSearchResults);
   goToResults();
   changeActivity("search",null,lastSearchResults.length > 0);
@@ -310,7 +350,7 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest(".save-button");
   if (button) changeActivity("saved", Number(button.dataset.id), true, "Занятие сохранено");
   const bookingButton = event.target.closest(".booking-button");
-  if (bookingButton) changeActivity("bookings", Number(bookingButton.dataset.id), true, "Занятие добавлено в планы. Это не бронирование.");
+  if (bookingButton) changeActivity("bookings", Number(bookingButton.dataset.id), true, "Занятие добавлено в планы. Это не бронирование.", bookingButton.dataset.date ? {date:bookingButton.dataset.date,time:bookingButton.dataset.time} : undefined);
   const removeButton = event.target.closest(".remove-saved-button");
   if (removeButton) changeActivity("saved", Number(removeButton.dataset.id), false, "Занятие удалено из избранного");
   const cancelButton = event.target.closest(".cancel-booking-button");
@@ -349,7 +389,7 @@ $("#collection-filters").addEventListener("click", event => {
   $("#collection-filters [aria-pressed=true]").focus();
 });
 
-const pages = {top:["home","how-it-works"], "how-it-works":["how-it-works"], search:["search","results"], results:["search","results"],
+const pages = {top:["home","how-it-works"], "how-it-works":["how-it-works"], search:["search","results","recent"], results:["search","results","recent"],
   saved:["saved"], bookings:["bookings"], metrics:["metrics"], account:["account"], quiz:["quiz"], detail:["activity-detail"]};
 Object.keys(collections).forEach(key => { pages[key] = ["collection"]; });
 const pageTitles = {top:"твоё место для хобби","how-it-works":"Как это работает",search:"Каталог",results:"Каталог",saved:"Избранное",bookings:"Мои планы",metrics:"Метрики",account:"Личный кабинет",quiz:"Какое хобби мне подойдёт?"};
@@ -365,10 +405,11 @@ function renderPage(event) {
     lastCollectionRoute = key;
     renderCollection();
   }
-  if (id !== null) renderDetail(id);
+  if (id !== null) { if (sessionRestored && !accountLoading) recordView(id); renderDetail(id); }
   if (key === "quiz" && quizParameters) {quizMatches=GoodokProduct.recommend(upcomingActivities(),quizParameters);renderQuizResults();}
   if (key === "search" || key === "results") renderResults(currentResults.filter(a=>isUpcoming(a)));
   if (key === "saved") renderSaved();
+  if (key === "search" || key === "results") renderRecent();
   if (key === "bookings") renderBookings();
   document.title = "Goodok — " + (id !== null ? (activities.find(a=>a.id===id)?.title || "Занятие") : pageTitles[key] || collections[key]?.title || pageTitles.top);
   document.querySelectorAll(".site-header a").forEach(a => {
@@ -401,7 +442,7 @@ function renderDetail(id) {
   const a=activities.find(x=>x.id===id);
   $("#detail-back").href="#"+detailsBack;
   $("#detail-title").textContent=a?.title||"Занятие не найдено";
-  $("#detail-body").innerHTML=a?`<div class="product-detail">${card(a,true)}<section class="panel"><h2>Условия первого посещения</h2><p class="hint">Все условия и география ниже — учебные примеры; наличие и цену необходимо уточнять у реальной площадки.</p>${GoodokProduct.detailFields(a)}</section>${GoodokProduct.reviewMarkup(a,ownerKey())}</div>`:'<div class="empty">Такого занятия нет в каталоге.</div>';
+  $("#detail-body").innerHTML=a?`<div class="product-detail">${card(a,true)}<section class="panel"><h2>Условия первого посещения</h2><p class="hint">Все условия и география ниже — учебные примеры; наличие и цену необходимо уточнять у реальной площадки.</p>${GoodokProduct.detailFields(a)}</section>${GoodokProduct.reviewMarkup(a,ownerKey())}<section class="related-section" aria-labelledby="related-title"><h2 id="related-title">Вам также может понравиться</h2><p class="hint">Похожие по направлению, формату или стоимости.</p><div class="cards">${GoodokProduct.related(upcomingActivities(),a).map(item=>card(item)).join("")}</div></section></div>`:'<div class="empty">Такого занятия нет в каталоге.</div>';
 }
 function renderQuizResults(){
   if(quizMatches===null)return;
@@ -411,6 +452,9 @@ function renderQuizResults(){
 function syncFormat(){const online=$("#format").value==="Онлайн";if(online)$("#location").value="";$("#location").disabled=online;}
 function syncQuizNear(){const near=$("#quiz-where").value==="near";$("#quiz-near-row").hidden=!near;$("#quiz-location").disabled=!near;$("#quiz-location").required=near;if(!near)$("#quiz-location").value="";}
 function initProduct(){
+  for (const category of [...new Set(activities.map(a => a.category))]) {
+    if (!["Спорт","Танцы","Музыка","Творчество","Кулинария","Языки"].includes(category)) $("#category").add(new Option(category,category));
+  }
   for(const selector of ["#location","#quiz-location"]){const select=$(selector);for(const place of GoodokProduct.locations(activities))select.add(new Option(place,place));}
   $("#format").addEventListener("change",syncFormat);
   $("#quiz-where").addEventListener("change",syncQuizNear);
@@ -432,7 +476,105 @@ function initProduct(){
   });
   syncFormat();syncQuizNear();
 }
+// Saved plans keep their chosen Moscow date even when the demo catalog advances.
+let selectedPlanDay = "";
+let calendarMonth = getTodayISO().slice(0,7);
+function validSchedule(value) {
+  return value && isValidISODate(value.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(value.time);
+}
+function restoreBookingDates() {
+  const previous = state.bookingDates || {};
+  state.bookingDates = {};
+  for (const id of state.bookings) {
+    const activity = activities.find(a=>a.id===id);
+    if (activity) state.bookingDates[id] = validSchedule(previous[id]) ? {...previous[id]} : {date:activity.date,time:activity.time};
+  }
+  if (!activeProfile) {
+    try { localStorage.setItem("bookingDates",JSON.stringify(state.bookingDates)); } catch { /* Session-only plans still work. */ }
+  }
+}
+function migrateProfileDates() {
+  if (!activeProfile || !window.goodokAccounts) return;
+  const owner = activeProfile.email;
+  const schedules = Object.fromEntries(state.bookings.filter(id=>!validSchedule(activeProfile.bookingDates?.[id])).map(id=>[id,state.bookingDates[id]]));
+  if (!Object.keys(schedules).length) return;
+  accountWrites = accountWrites.then(async()=>{
+    const profile = await window.goodokAccounts.request("activity",{owner,kind:"migrateBookings",schedules});
+    if (activeProfile?.email !== owner) return;
+    activeProfile.bookingDates = profile.bookingDates;
+    state.bookingDates = profile.bookingDates;
+    renderCollections();
+  }).catch(error=>toast(error.message || "Не удалось сохранить даты прежних планов. Повторите вход."));
+}
+function renderCalendar() {
+  const [year,month] = calendarMonth.split('-').map(Number);
+  $("#calendar-month").textContent = new Intl.DateTimeFormat('ru-RU',{year:'numeric',month:'long'}).format(new Date(year,month-1,1));
+  const offset = (new Date(year,month-1,1).getDay()+6)%7;
+  const total = new Date(year,month,0).getDate();
+  let html = '<span aria-hidden="true"></span>'.repeat(offset);
+  for (let day=1;day<=total;day++) {
+    const date = calendarMonth+'-'+String(day).padStart(2,'0');
+    const count = state.bookings.filter(id=>state.bookingDates[id]?.date===date).length;
+    html += `<button class="calendar-day ${count?'has-plans':''}" type="button" data-date="${date}" aria-pressed="${selectedPlanDay===date}" ${date===getTodayISO()?'aria-current="date"':''} aria-label="${formatDate(date)}, занятий: ${count}">${day}${count?'<span aria-hidden="true">•</span>':''}</button>`;
+  }
+  $("#calendar-days").innerHTML=html;
+}
+function moveCalendar(amount) {
+  const [year,month]=calendarMonth.split('-').map(Number);
+  const date=new Date(year,month-1+amount,1);
+  calendarMonth=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+  renderCalendar();
+}
+function renderRecent() {
+  const items=GoodokProduct.history(ownerKey()).map(id=>activities.find(a=>a.id===id)).filter(Boolean);
+  $("#recent-grid").innerHTML=items.length?items.map(item=>card(item)).join(''):'<p class="empty">Здесь появятся последние просмотренные занятия.</p>';
+  $("#clear-history").disabled=!items.length;
+}
+function recordView(id) {
+  if (!activities.some(a=>a.id===id)) return;
+  GoodokProduct.remember(ownerKey(),id);
+  renderRecent();
+}
+let shareTrigger = null;
+function closeShare() {
+  $("#share-fallback").hidden=true;
+  shareTrigger?.focus();
+}
+async function shareActivity(id,trigger) {
+  if (!activities.some(a=>a.id===id)) return;
+  const url = new URL(window.location.href);
+  if (!['http:','https:','file:'].includes(url.protocol)) { toast("Откройте сайт в отдельной вкладке, чтобы поделиться ссылкой."); return; }
+  url.hash=`activity-${id}`;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    $("#share-fallback").hidden=true;
+    toast("Ссылка на занятие скопирована");
+  } catch {
+    shareTrigger=trigger;
+    $("#share-fallback").hidden=false;
+    $("#share-url").value=url.href;
+    $("#share-url").focus();
+    $("#share-url").select();
+    toast("Скопируйте выделенную ссылку");
+  }
+}
+$("#previous-month").addEventListener('click',()=>moveCalendar(-1));
+$("#next-month").addEventListener('click',()=>moveCalendar(1));
+$("#all-plans").addEventListener('click',()=>{selectedPlanDay="";renderBookings();});
+$("#clear-history").addEventListener('click',()=>{
+  const persisted=GoodokProduct.clearHistory(ownerKey());renderRecent();
+  toast(persisted?"История просмотров очищена":"История очищена только до перезагрузки: хранилище недоступно");
+});
+$("#close-share").addEventListener('click',closeShare);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$("#share-fallback").hidden)closeShare();});
+document.addEventListener('click',event=>{
+  const day=event.target.closest('.calendar-day');
+  if(day){selectedPlanDay=day.dataset.date;renderBookings();$(".calendar-day[aria-pressed=true]").focus();}
+  const share=event.target.closest('.share-button');
+  if(share)shareActivity(Number(share.dataset.id),share);
+});
 initProduct();
+restoreBookingDates();
 renderHeroStats();
 renderCollections();
 renderPage();

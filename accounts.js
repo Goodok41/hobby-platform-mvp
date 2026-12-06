@@ -39,7 +39,7 @@ window.goodokAccounts = (() => {
   function publicProfile(row) {
     if (!row) return null;
     const {email, name, avatar, saved, bookings, searches} = row;
-    return {email, name, avatar, saved, bookings, searches};
+    return {email, name, avatar, saved, bookings, searches, bookingDates:row.bookingDates || {}};
   }
   function lookup(email) {
     return transaction("readonly", (store, done) => {
@@ -79,8 +79,18 @@ window.goodokAccounts = (() => {
         if (!row) { fail(expired); return; }
         if (path === "avatar") row.avatar = data.avatar;
         else if (data.kind === "search") row.searches++;
-        else if (data.kind === "reset") { row.saved = []; row.bookings = []; row.searches = 0; }
+        else if (data.kind === "reset") { row.saved = []; row.bookings = []; row.searches = 0; row.bookingDates = {}; }
+        else if (data.kind === "migrateBookings") {
+          row.bookingDates ||= {};
+          for (const id of row.bookings) if (!row.bookingDates[id] && validSchedule(data.schedules?.[id])) row.bookingDates[id] = data.schedules[id];
+        }
         else {
+          row.bookingDates ||= {};
+          if (data.kind === "bookings") {
+            if (data.add && !validSchedule(data.schedule)) { fail("Некорректная дата занятия."); return; }
+            if (data.add && !row.bookingDates[data.id]) row.bookingDates[data.id] = data.schedule;
+            if (!data.add) delete row.bookingDates[data.id];
+          }
           const values = new Set(row[data.kind]);
           if (data.add) values.add(data.id); else values.delete(data.id);
           row[data.kind] = [...values];

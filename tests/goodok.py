@@ -71,7 +71,7 @@ def run(browser, url, server):
     ready(page)
     expect(page.locator("#home-title")).to_be_visible()
     assert page.locator(".hero-image img").evaluate("img => img.complete && img.naturalWidth > 0")
-    for route, ids in [("workshops",[6,8,9]),("trials",[2,4,7,8,10]),("hot",[2,3,4,5,6])]:
+    for route, ids in [("workshops",[1,8,9,19]),("trials",[1,2,4,7,8,10,11,12,15,17,19]),("hot",[3,4,5,6,7,8,1,9,2])]:
         page.locator('.ticket[href="#' + route + '"]').click()
         cards = page.locator("#collection-grid .card")
         expect(cards).to_have_count(len(ids))
@@ -132,7 +132,7 @@ def run(browser, url, server):
     expect(page.locator("#bookings-grid .card")).to_have_count(1)
     page.goto(url+"#saved")
     expect(page.locator("#saved-grid .card")).to_have_count(1)
-    expect(page.locator("#saved-grid .card")).to_have_attribute("data-id","2")
+    expect(page.locator("#saved-grid .card")).to_have_attribute("data-id","1")
     if server:
         second = browser.new_context()
         other = second.new_page()
@@ -204,10 +204,10 @@ def check_embedded_catalog(browser, url):
         cards = preview.locator("#results-grid .card")
         count = preview.locator("#result-count")
         find = preview.get_by_role("button", name="Найти занятия", exact=True)
-        expect(cards).to_have_count(9)
+        expect(cards).to_have_count(20)
         preview.locator("#category").select_option("Спорт")
         preview.locator("#location").select_option("Западный")
-        expect(cards).to_have_count(9)
+        expect(cards).to_have_count(20)
         find.click()
         expect(count).to_have_text("2 варианта")
         assert cards.evaluate_all("cs => cs.map(c => c.dataset.id)") == ["2", "7"]

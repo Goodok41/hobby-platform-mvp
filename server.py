@@ -10,6 +10,7 @@ import re
 import secrets
 import sqlite3
 import time
+from datetime import date
 from contextlib import closing
 from http import HTTPStatus
 from http.cookies import SimpleCookie
@@ -24,7 +25,8 @@ COOKIE = "goodok_session"
 LIFETIME = 30 * 24 * 3600
 STATIC = {"goodok-product.js", "goodok-product.css", "assets/goodok-creative.svg", "assets/goodok-sport.svg", "assets/goodok-dance.svg", "assets/goodok-music.svg", "assets/goodok-cooking.svg", "assets/goodok-language.svg", "index.html", "styles.css", "app.js", "profile.js", "accounts.js", "assets/pottery.webp",
           "assets/hobby-map.webp", "assets/goodok-type.woff", "assets/Roboto-OFL.txt"}
-ACTIVITY_IDS = set(range(1, 11))
+STATIC.update({f"assets/goodok-{name}.svg" for name in ("photo", "chess", "theatre", "craft", "flowers", "drawing")})
+ACTIVITY_IDS = set(range(1, 21))
 
 
 class Problem(Exception):
@@ -60,6 +62,22 @@ def initialize():
           );
         """)
 
+        columns = {row[1] for row in db.execute("PRAGMA table_info(activity)")}
+        for column in ("date", "time"):
+            if column not in columns:
+                db.execute(f"ALTER TABLE activity ADD COLUMN {column} TEXT")
+
+
+def valid_schedule(value):
+    if not isinstance(value, dict):
+        return False
+    try:
+        day = value.get("date", "")
+        return (isinstance(day, str) and len(day) == 10 and date.fromisoformat(day).isoformat() == day
+                and isinstance(value.get("time"), str) and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value["time"]) is not None)
+    except (ValueError, TypeError):
+        return False
+
 
 def verifier(password, salt):
     return hashlib.scrypt(password.encode(), salt=salt, n=32768, r=8, p=1, maxmem=64*1024*1024)
@@ -71,9 +89,11 @@ def token_digest(token):
 
 def profile(db, email):
     result = dict(db.execute("SELECT email,name,avatar,searches FROM profiles WHERE email=?", (email,)).fetchone())
-    result.update(saved=[], bookings=[])
-    for row in db.execute("SELECT kind,id FROM activity WHERE email=? ORDER BY id", (email,)):
+    result.update(saved=[], bookings=[], bookingDates={})
+    for row in db.execute("SELECT kind,id,date,time FROM activity WHERE email=? ORDER BY id", (email,)):
         result[row["kind"]].append(row["id"])
+        if row["kind"] == "bookings" and row["date"] and row["time"]:
+            result["bookingDates"][str(row["id"])] = {"date":row["date"], "time":row["time"]}
     return result
 
 
@@ -213,10 +233,24 @@ class Site(BaseHTTPRequestHandler):
             elif kind == "reset":
                 db.execute("DELETE FROM activity WHERE email=?", (email,))
                 db.execute("UPDATE profiles SET searches=0 WHERE email=?", (email,))
+            elif kind == "migrateBookings":
+                schedules = data.get("schedules")
+                if not isinstance(schedules, dict) or len(schedules) > len(ACTIVITY_IDS):
+                    raise Problem(400, "Некорректные даты планов.")
+                for activity_id, schedule in schedules.items():
+                    if not activity_id.isdigit() or int(activity_id) not in ACTIVITY_IDS or not valid_schedule(schedule):
+                        raise Problem(400, "Некорректные даты планов.")
+                    db.execute("UPDATE activity SET date=?,time=? WHERE email=? AND kind='bookings' AND id=? AND date IS NULL",
+                               (schedule["date"], schedule["time"], email, int(activity_id)))
             elif kind in ("saved","bookings") and type(data.get("id")) is int and data["id"] in ACTIVITY_IDS and type(data.get("add")) is bool:
-                sql = ("INSERT OR IGNORE INTO activity(email,kind,id) VALUES (?,?,?)" if data["add"]
-                       else "DELETE FROM activity WHERE email=? AND kind=? AND id=?")
-                db.execute(sql, (email,kind,data["id"]))
+                if data["add"]:
+                    schedule = data.get("schedule") if kind == "bookings" else None
+                    if kind == "bookings" and not valid_schedule(schedule):
+                        raise Problem(400, "Некорректная дата занятия.")
+                    db.execute("INSERT OR IGNORE INTO activity(email,kind,id,date,time) VALUES (?,?,?,?,?)",
+                               (email,kind,data["id"],schedule["date"] if schedule else None,schedule["time"] if schedule else None))
+                else:
+                    db.execute("DELETE FROM activity WHERE email=? AND kind=? AND id=?", (email,kind,data["id"]))
             else:
                 raise Problem(400, "Неизвестное действие с занятием.")
         return profile(db,email), None

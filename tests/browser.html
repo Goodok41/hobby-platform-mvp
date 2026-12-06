@@ -10,6 +10,13 @@ frame.onload = async () => {
   const doc = frame.contentDocument;
   const get = id => doc.getElementById(id);
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  const waitFor = async condition => {
+    for (let i=0;i<60;i++) {
+      if (condition()) return;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    throw new Error('Navigation did not settle');
+  };
   const ids = () => [...get('results-grid').querySelectorAll('.card')].map(button => button.dataset.id);
   const surprise = () => get('surprise-button').click();
   const search = () => doc.querySelector('.search-actions .primary').click();
@@ -18,6 +25,7 @@ frame.onload = async () => {
     get(id).dispatchEvent(new frame.contentWindow.Event(eventName, {bubbles: true}));
   };
   try {
+    while (frame.contentWindow.eval('accountLoading')) await new Promise(resolve=>setTimeout(resolve,50));
     frame.contentWindow.confirm = () => true;
     const catalog = frame.contentWindow.eval('activities');
     const yogaDate = catalog.find(a => a.id === 7).date;
@@ -26,7 +34,7 @@ frame.onload = async () => {
     const ordered = (items) => [...items].sort((a,b)=>(a.date+'T'+a.time).localeCompare(b.date+'T'+b.time)).map(a=>a.id).join();
     const fromDate = date => catalog.filter(a=>a.date>=date).map(a=>a.id).join();
     get('reset-metrics').click();
-    assert(ids().length === 10 && frame.contentWindow.eval('activities.every(a=>isUpcoming(a))'), 'Initial catalog excludes past activities');
+    assert(ids().length === 20 && frame.contentWindow.eval('activities.every(a=>isUpcoming(a))'), 'Initial catalog excludes past activities');
     assert(!get('hero-stats') && !get('quick-categories') && !doc.querySelector('.quick-category'), 'Removed hero statistics and quick categories');
     assert(get('hero-copy').textContent.includes('Москве') && get('hero-copy').textContent.includes('первого посещения'), 'Hero copy explains location and formats');
     assert(doc.querySelector('meta[name="description"]') && doc.querySelector('meta[property="og:title"]') && doc.querySelector('meta[property="og:description"]') && doc.querySelector('meta[name="theme-color"]'), 'SEO and Open Graph metadata');
@@ -85,7 +93,7 @@ frame.onload = async () => {
     get('reset-filters').click();
     assert(ids().length === 1 && get('max-price').value === '', 'Reset clears form without replacing recommendation');
     search();
-    assert(ids().length === 10, 'Submitting cleared filters restores normal search');
+    assert(ids().length === 20, 'Submitting cleared filters restores normal search');
     setFilter('category', 'Творчество');
     search();
     assert(ids().join() === creative, 'Creativity excludes past activities');
@@ -99,13 +107,13 @@ frame.onload = async () => {
       get('sort-order').dispatchEvent(new frame.contentWindow.Event('change'));
     };
     sort('price-asc');
-    assert(ids().join() === '7,4,10,8,2,1', 'Ascending price');
+    assert(ids().join() === [...trials].sort((a,b)=>a.price-b.price||(a.date+'T'+a.time).localeCompare(b.date+'T'+b.time)).map(a=>a.id).join(), 'Ascending price');
     sort('price-desc');
-    assert(ids().join() === '1,2,8,10,4,7', 'Descending price');
+    assert(ids().join() === [...trials].sort((a,b)=>b.price-a.price||(a.date+'T'+a.time).localeCompare(b.date+'T'+b.time)).map(a=>a.id).join(), 'Descending price');
     sort('date');
     assert(ids().join() === ordered(trials), 'Date sorting');
     doc.querySelector('a[href="#bookings"]').click();
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await waitFor(()=>!get('bookings').hidden && get('results').hidden);
     assert(!get('bookings').hidden && get('metrics').hidden && get('results').hidden, 'Dedicated bookings screen without metrics');
     assert(get('bookings-grid').querySelector('.card').dataset.id === '7', 'Booked class shown on dedicated screen');
     get('bookings-grid').querySelector('.cancel-booking-button').click();
@@ -113,7 +121,7 @@ frame.onload = async () => {
     assert(get('saved-grid').querySelector('.booking-button'), 'Saved booking state synchronized');
     assert(JSON.parse(frame.contentWindow.localStorage.getItem('bookedActivities')).length === 0, 'Cancellation saved to storage');
     get('bookings').querySelector('a[href="#search"]').click();
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await waitFor(()=>get('bookings').hidden && !get('results').hidden && !get('search').hidden);
     assert(get('bookings').hidden && !get('results').hidden && !get('search').hidden, 'Return to search');
     get('saved-grid').querySelector('.remove-saved-button').click();
     assert(get('saved-grid').textContent.includes('Вы ещё ничего'), 'Remove from favorites');
@@ -138,7 +146,7 @@ frame.onload = async () => {
     get('search-form').reset();
     search();
     sort('default');
-    assert(ids().length === 10, 'Restore catalog');
+    assert(ids().length === 20, 'Restore catalog');
     for (const width of [1200, 850, 768, 600, 375, 320]) {
       frame.style.width = width + 'px';
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -161,7 +169,7 @@ frame.onload = async () => {
     get('reset-filters').click();
     assert(get('date').value === '' && !get('trial-only').checked && ids().join() === fromDate(laterDate), 'Reset keeps the last search visible');
     search();
-    assert(ids().length === 10, 'Search with cleared controls restores upcoming catalog');
+    assert(ids().length === 20, 'Search with cleared controls restores upcoming catalog');
     document.querySelector('#report').textContent = 'PASS: search, surprise, future-date filtering, date lower bound, reset, trial, sorting, favorites, bookings, validation and responsive layout';
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL: ' + error.message;
