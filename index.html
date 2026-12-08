@@ -269,7 +269,11 @@
       </form>
       <section id="payment-preview" hidden aria-live="polite">
         <h3 id="payment-title"></h3><p id="payment-message"></p>
-        <button id="booking-to-plans" class="button primary" type="button">Открыть мои планы</button>
+        <p id="telegram-status" class="hint" role="status"></p>
+        <div class="card-actions">
+          <button id="retry-telegram" class="button outline" type="button" hidden>Отправить в Telegram повторно</button>
+          <button id="booking-to-plans" class="button primary" type="button">Открыть мои планы</button>
+        </div>
       </section>
     </dialog>
     <script src="mode.js"></script>

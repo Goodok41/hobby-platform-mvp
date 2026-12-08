@@ -720,10 +720,67 @@ $("#booking-form").addEventListener('submit',async event=>{
     if(ownerKey()!==booking.owner||!state.bookings.includes(booking.id))throw Error('Не удалось сохранить запись. Попробуйте ещё раз.');
     $("#booking-form").hidden=true;$("#booking-form").reset();
     $("#payment-preview").hidden=false;
+    const bookingId = `GDK-${activity.id}-${booking.schedule.date.replace(/-/g,'')}-${booking.schedule.time.replace(':','')}`;
     $("#payment-title").textContent=activity.firstPrice===0?'Бесплатная учебная запись':'Переход к оплате — демо';
-    $("#payment-message").textContent=activity.firstPrice===0?'Занятие добавлено в ваш календарь. Оплата не требуется. Это учебная запись.':'Занятие добавлено в ваш календарь. Здесь будет страница оплаты. Платёжный сервис пока не подключён: деньги не списаны, бронь у организатора не оформлена.';
+    $("#payment-message").textContent=(activity.firstPrice===0?'Занятие добавлено в ваш календарь. Оплата не требуется. Это учебная запись.':'Занятие добавлено в ваш календарь. Здесь будет страница оплаты. Платёжный сервис пока не подключён: деньги не списаны, бронь у организатора не оформлена.')+` Номер записи: ${bookingId}.`;
+    lastTelegramPayload = {
+      booking_id: bookingId,
+      activity_id: String(activity.id),
+      activity_title: activity.title,
+      date: booking.schedule.date,
+      time: booking.schedule.time,
+      price: GoodokProduct.money(activity.firstPrice),
+      location: activity.format === "Онлайн" ? "Онлайн" : [activity.district || activity.location, activity.metro ? "м. " + activity.metro : ""].filter(Boolean).join(" · "),
+      bring: activity.bring || "Уточняется",
+      is_test: "true"
+    };
+    sendTelegramBooking(lastTelegramPayload);
   } catch(error){$("#booking-message").textContent=error.message;}
   finally{bookingBusy=false;$("#booking-pay").disabled=false;$("#close-booking").disabled=false;}
+});
+
+const MAKE_WEBHOOK_URL = "https://hook.us2.make.com/ve92w6cfcbbhzydtjie3orb7ruj8di3l";
+let lastTelegramPayload = null;
+let telegramBusy = false;
+
+async function sendTelegramBooking(payload) {
+  const statusEl = $("#telegram-status");
+  const retryBtn = $("#retry-telegram");
+  if (!statusEl || !payload || telegramBusy) return;
+  if (typeof fetch !== "function" || !/^https?:$/.test(window.location.protocol)) {
+    statusEl.textContent = "Уведомление в Telegram доступно на веб-версии сайта.";
+    if (retryBtn) retryBtn.hidden = true;
+    return;
+  }
+  telegramBusy = true;
+  statusEl.textContent = `Отправляем подтверждение ${payload.booking_id} в Telegram…`;
+  if (retryBtn) { retryBtn.hidden = false; retryBtn.disabled = true; }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(MAKE_WEBHOOK_URL, {
+      method: "POST",
+      body: new URLSearchParams(payload),
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (data.status === "duplicate") {
+      statusEl.textContent = `Уведомление для ${payload.booking_id} уже отправлено в Telegram — повторный дубль не создан.`;
+    } else {
+      statusEl.textContent = `Подтверждение с номером ${payload.booking_id} отправлено в Telegram.`;
+    }
+  } catch {
+    statusEl.textContent = `План сохранён в календаре, но уведомление в Telegram (${payload.booking_id}) не доставлено. Попробуйте отправить повторно.`;
+  } finally {
+    clearTimeout(timer);
+    telegramBusy = false;
+    if (retryBtn) retryBtn.disabled = false;
+  }
+}
+
+$("#retry-telegram")?.addEventListener('click', () => {
+  if (lastTelegramPayload) sendTelegramBooking(lastTelegramPayload);
 });
 $("#booking-to-plans").addEventListener('click',()=>{closeBookingForm();window.location.hash='bookings';});
 initProduct();
