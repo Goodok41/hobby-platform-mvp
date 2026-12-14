@@ -42,14 +42,14 @@ frame.onload = async () => {
     get('reset-metrics').click();
     assert(ids().length === 20 && frame.contentWindow.eval('activities.every(a=>isUpcoming(a))'), 'Initial catalog excludes past activities');
     assert(!get('hero-stats') && !get('quick-categories') && !doc.querySelector('.quick-category'), 'Removed hero statistics and quick categories');
-    assert(get('hero-copy').textContent.includes('Москве') && get('hero-copy').textContent.includes('первого посещения'), 'Hero copy explains location and formats');
+    assert(get('hero-copy').textContent.includes('Москве') && get('hero-copy').textContent.includes('онлайн'), 'Hero copy explains location and formats');
     assert(doc.querySelector('meta[name="description"]') && doc.querySelector('meta[property="og:title"]') && doc.querySelector('meta[property="og:description"]') && doc.querySelector('meta[name="theme-color"]'), 'SEO and Open Graph metadata');
     assert(doc.querySelector('.hero-actions a[href="#search"]').textContent.includes('Найти хобби') && doc.querySelector('a[href="#quiz"]'), 'Hero CTAs are keyboard-accessible links');
     assert(!doc.querySelector('#hero-stats, #quick-categories'), 'Removed blocks are absent from the page');
     get('search-form').reset();
     search();
     get('how-it-works').scrollIntoView();
-    assert(get('how-it-works').querySelectorAll('.step-card').length === 3, 'How it works has three steps');
+    assert(get('how-it-works').querySelectorAll('details.step-card summary').length === 3, 'First visit questions are expandable');
     doc.querySelector('a[href="#quiz"]').click();
     assert(frame.contentWindow.location.hash === '#quiz', 'How it works hero CTA navigates to section');
     doc.querySelector('.hero-actions a[href="#search"]').click();

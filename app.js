@@ -89,8 +89,12 @@ const $ = (selector) => document.querySelector(selector);
 const resultsGrid = $("#results-grid");
 const savedGrid = $("#saved-grid");
 
-function renderHeroStats() {
-  $("#hero-copy").textContent = "Открой новые занятия в Москве. Сравни цены, условия первого посещения и выбери, куда отправиться — одному или с друзьями.";
+function renderWeekCaption() {
+  const events = collections.hot.items();
+  const dates = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" });
+  $("#week-caption").textContent = events.length
+    ? dates.formatRange(startMs(events[0]), startMs(events[events.length - 1]))
+    : "Расписание обновляется";
 }
 function formatDate(value) {
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T12:00:00`));
@@ -105,24 +109,26 @@ function card(activity, detailed = false, planned = false) {
   const past = !isUpcoming(activity);
   return `<article class="card" data-id="${activity.id}">
     ${detailed === true ? "" : `<button class="button secondary share-button card-more" data-id="${activity.id}" type="button" aria-label="Действия с занятием: ${activity.title}" aria-haspopup="dialog">⋯</button>`}
-    <img class="activity-art" src="${GoodokProduct.image(activity)}" alt="" loading="lazy" width="360" height="120">
-    <span class="card-tag">${activity.category} · Учебный пример</span>
-    <h3>${activity.title}</h3>
-    <p>${activity.description}</p>
-    ${GoodokProduct.badges(activity)}
-    <div class="card-meta">
-      <span class="venue">${activity.venue} · ${activity.format === "Онлайн" ? "онлайн" : [activity.district || activity.location, activity.metro ? "м. " + activity.metro : ""].filter(Boolean).join(" · ")}</span>
-      <time datetime="${activity.date}T${activity.time}:00+03:00">${formatDate(activity.date)} · ${activity.time} мск</time>
-      ${isBooked && validSchedule(schedule) ? `<span class="hint">${usePlanDate ? 'Дата сохранена в ваших планах' : `В ваших планах: ${formatDate(schedule.date)} · ${schedule.time} мск`}</span>` : ""}
-      ${activity.trial ? '<span class="trial">Пробное занятие</span>' : ""}
-    </div>
-    <div class="card-footer">
-      <span class="price">${GoodokProduct.money(activity.firstPrice)}<small>первое посещение</small></span>
-      <div class="card-actions">
-        ${detailed === true ? `<button class="button secondary share-button" data-id="${activity.id}" type="button" aria-haspopup="dialog">Поделиться</button>` : ""}
-        ${detailed === true ? "" : `<a class="button secondary detail-link" href="#activity-${activity.id}">Подробнее</a>`}
-        <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
-        <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" data-date="${activity.date}" data-time="${activity.time}" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Записаться"}</button>
+    <img class="activity-art" src="${GoodokProduct.image(activity)}" alt="" loading="lazy" width="600" height="400">
+    <div class="card-body">
+      <span class="card-tag">${activity.category}<small>Учебный пример</small></span>
+      ${detailed === true ? "" : `<h3>${activity.title}</h3>`}
+      <p>${activity.description}</p>
+      <div class="card-meta">
+        <span class="venue">${activity.venue} · ${activity.format === "Онлайн" ? "онлайн" : [activity.district || activity.location, activity.metro ? "м. " + activity.metro : ""].filter(Boolean).join(" · ")}</span>
+        <time datetime="${activity.date}T${activity.time}:00+03:00">${formatDate(activity.date)} · ${activity.time} мск</time>
+        ${isBooked && validSchedule(schedule) ? `<span class="hint">${usePlanDate ? 'Дата сохранена в ваших планах' : `В ваших планах: ${formatDate(schedule.date)} · ${schedule.time} мск`}</span>` : ""}
+        ${activity.trial ? '<span class="trial">Пробное занятие</span>' : ""}
+      </div>
+      ${GoodokProduct.badges(activity)}
+      <div class="card-footer">
+        <span class="price">${GoodokProduct.money(activity.firstPrice)}<small>первое посещение</small></span>
+        <div class="card-actions">
+          ${detailed === true ? `<button class="button secondary share-button" data-id="${activity.id}" type="button" aria-haspopup="dialog">Поделиться</button>` : ""}
+          ${detailed === true ? "" : `<a class="button secondary detail-link" href="#activity-${activity.id}">Подробнее</a>`}
+          <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
+          <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" data-date="${activity.date}" data-time="${activity.time}" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Записаться"}</button>
+        </div>
       </div>
     </div>
   </article>`;
@@ -365,9 +371,9 @@ $("#reset-metrics").addEventListener("click", () => { if (window.confirm("Очи
 // The source catalog is a dated educational fixture. Use its explicit Moscow demo clock.
 // The weekly window follows the current Moscow clock.
 const collections = {
-  workshops: {title:"Творческие хобби", note:"Занятия из направления «Творчество».", items:() => upcomingActivities().filter(a => a.category === "Творчество")},
-  trials: {title:"Попробовать впервые", note:"Предстоящие пробные занятия. Условия и цены — учебные.", items:() => upcomingActivities().filter(a => a.trial)},
-  hot: {title:"Чем заняться на этой неделе", note:"Ближайшие учебные занятия в течение семи дней по московскому времени.", items:() => {const now=Date.now();return upcomingActivities(now).filter(a=>startMs(a)<now+DEMO_WEEK).sort(byDate);}}
+  workshops: {title:"Творческие мастер-классы", note:"Рисование карандашом, акварель, керамика и фотография.", items:() => upcomingActivities().filter(a => a.category === "Творчество")},
+  trials: {title:"Пробные занятия", note:"Сравни цены первого посещения и посмотри, что взять с собой.", items:() => upcomingActivities().filter(a => a.trial)},
+  hot: {title:"На этой неделе", note:"Занятия на ближайшие семь дней. Время московское.", items:() => {const now=Date.now();return upcomingActivities(now).filter(a=>startMs(a)<now+DEMO_WEEK).sort(byDate);}}
 };
 let categoryFilter = "";
 const route = () => window.location.hash.slice(1) || "top";
@@ -405,6 +411,7 @@ function renderPage(event) {
   const visible = id !== null ? pages.detail : Object.hasOwn(pages,key) ? pages[key] : pages.top;
   for (const sectionId of new Set(Object.values(pages).flat())) $("#" + sectionId).hidden = !visible.includes(sectionId);
   upcomingActivities();
+  if (key === "top") renderWeekCaption();
   if (Object.hasOwn(collections,key)) {
     if (lastCollectionRoute !== key) categoryFilter = "";
     lastCollectionRoute = key;
@@ -447,8 +454,9 @@ function detailId(key){const m=/^activity-(\d+)$/.exec(key);return m?Number(m[1]
 function renderDetail(id) {
   const a=activities.find(x=>x.id===id);
   $("#detail-back").href="#"+detailsBack;
+  $("#detail-back").textContent = detailsBack === "top" ? "← На главную" : "← К результатам";
   $("#detail-title").textContent=a?.title||"Занятие не найдено";
-  $("#detail-body").innerHTML=a?`<div class="product-detail">${card(a,true)}<section class="panel"><h2>Условия первого посещения</h2><p class="hint">Все условия и география ниже — учебные примеры; наличие и цену необходимо уточнять у реальной площадки.</p>${GoodokProduct.detailFields(a)}</section>${GoodokProduct.reviewMarkup(a,ownerKey())}<section class="related-section" aria-labelledby="related-title"><h2 id="related-title">Похожие занятия</h2><p class="hint">Похожие по направлению, формату или стоимости.</p><div class="cards">${GoodokProduct.related(upcomingActivities(),a).map(item=>card(item)).join("")}</div></section></div>`:'<div class="empty">Такого занятия нет в каталоге.</div>';
+  $("#detail-body").innerHTML=a?`<div class="product-detail">${card(a,true)}<section class="panel"><h2>Условия первого посещения</h2><p class="hint">Условия и адреса приведены для примера. Перед посещением уточни цену и наличие мест в студии.</p>${GoodokProduct.detailFields(a)}</section>${GoodokProduct.reviewMarkup(a,ownerKey())}<section class="related-section" aria-labelledby="related-title"><h2 id="related-title">Похожие занятия</h2><p class="hint">Похожие по направлению, формату или стоимости.</p><div class="cards">${GoodokProduct.related(upcomingActivities(),a).map(item=>card(item)).join("")}</div></section></div>`:'<div class="empty">Такого занятия нет в каталоге.</div>';
 }
 function renderQuizResults(){
   if(quizMatches===null)return;
@@ -785,6 +793,5 @@ $("#retry-telegram")?.addEventListener('click', () => {
 $("#booking-to-plans").addEventListener('click',()=>{closeBookingForm();window.location.hash='bookings';});
 initProduct();
 restoreBookingDates();
-renderHeroStats();
 renderCollections();
 renderPage();

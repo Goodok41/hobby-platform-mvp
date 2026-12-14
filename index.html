@@ -7,7 +7,7 @@
     <meta property="og:description" content="Мастер-классы, пробные занятия и хобби в Москве и онлайн." />
     <title>Goodok — твоё место для хобби</title>
     <meta name="color-scheme" content="only light" />
-    <meta name="theme-color" content="#f6f5f3" />
+    <meta name="theme-color" content="#faf9f3" />
     <meta name="description" content="Goodok — мастер-классы, пробные занятия и хобби в Москве." />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="goodok-product.css" />
@@ -20,28 +20,59 @@
         <nav class="nav" aria-label="Основная навигация">
           <a href="#search">Каталог</a><a href="#saved">Избранное</a><a href="#bookings">Мои планы</a>
         </nav>
-        <a class="account-link" href="#account"><span class="mini-avatar" aria-hidden="true">◉</span><span id="account-label">Войти</span></a>
+        <span class="city"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 22C9 21 2 14 2 9a8 8 0 1 1 16 0c0 5-7 12-8 13Z"/><circle cx="10" cy="9" r="2.8"/></svg>Москва</span>
+        <a class="account-link" href="#account"><span class="mini-avatar" aria-hidden="true"></span><span id="account-label">Войти</span></a>
       </div>
     </header>
     <main id="main-content" class="container" tabindex="-1">
-      <p class="demo-notice" role="note"><strong>Учебная версия.</strong> Площадки, цены, условия и автоматически обновляемые даты — демонстрационные примеры. Добавление в планы не является записью в студию.</p>
       <div id="home">
         <section class="hero" aria-labelledby="home-title">
           <div class="hero-copy">
-            <span class="app-mark" aria-hidden="true"><i class="brand-mark"></i></span>
-            <h1 id="home-title">Найди хобби, которое захочется попробовать</h1>
-            <p id="hero-copy"></p>
-            <div class="hero-actions"><a class="button primary" href="#search">Найти хобби <i class="arrow" aria-hidden="true"></i></a><a class="button outline" href="#quiz">Помоги мне выбрать</a></div>
-            <div class="hero-benefits"><span>Для новичков</span><span>По твоему бюджету</span><span>Можно с друзьями</span></div>
+            <h1 id="home-title">Твоё место <br>для <em>хобби</em></h1>
+            <p id="hero-copy">Слепи чашку на Таганке или сыграй в падел у «Киевской». В афише есть занятия в Москве и онлайн.</p>
+            <div class="hero-actions">
+              <a class="button primary" href="#search">Найти хобби <i class="arrow" aria-hidden="true"></i></a>
+              <a class="quiz-link" href="#quiz">Помоги мне выбрать</a>
+            </div>
           </div>
-          <div class="hero-image" aria-hidden="true"><img src="assets/hobby-map.webp" alt="" fetchpriority="high"></div>
+          <div class="snapshots">
+            <a class="snapshot hero-image detail-link" href="#activity-1" aria-label="Керамика для начинающих">
+              <img src="assets/activity-1.webp" alt="Руки мастера формуют чашку на гончарном круге" fetchpriority="high">
+              <span>Керамика <i class="arrow diagonal" aria-hidden="true"></i></span>
+            </a>
+            <a class="snapshot padel detail-link" href="#activity-2" aria-label="Падел для начинающих">
+              <img src="assets/activity-2.webp" alt="Ракетка и мяч на синем корте">
+              <span>Падел <i class="arrow diagonal" aria-hidden="true"></i></span>
+            </a>
+            <svg class="rays" viewBox="0 0 90 76" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+              <path d="M7 39Q14 20 18 5M25 47Q47 27 63 18M35 65Q52 59 83 63"/>
+            </svg>
+          </div>
         </section>
         <section class="discovery" aria-labelledby="discovery-title">
-          <div class="discovery-heading"><h2 id="discovery-title">С чего начнём?</h2><a href="#search">Весь каталог <i class="arrow diagonal" aria-hidden="true"></i></a></div>
+          <div class="discovery-heading">
+            <h2 id="discovery-title">Подборки</h2>
+            <a href="#search">Весь каталог <i class="arrow diagonal" aria-hidden="true"></i></a>
+          </div>
           <div class="tickets">
-            <a class="ticket workshop" href="#workshops"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol layers"></i><b><i class="arrow diagonal"></i></b></div><h3>Творческие хобби</h3><span>Керамика, акварель и фотография</span></a>
-            <a class="ticket trial-ticket" href="#trials"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol target"></i><b><i class="arrow diagonal"></i></b></div><h3>Попробовать впервые</h3><span>Первое знакомство с хобби</span></a>
-            <a class="ticket hot-ticket" href="#hot"><div class="ticket-art" aria-hidden="true"><i class="activity-symbol bolt"></i><b><i class="arrow diagonal"></i></b></div><h3>Чем заняться на этой неделе</h3><span>Ближайшие занятия недели</span></a>
+            <a class="ticket hot-ticket" href="#hot">
+              <img src="assets/activity-4.webp" alt="">
+              <h3>На этой неделе</h3>
+              <span id="week-caption">Ближайшие занятия</span>
+              <i class="arrow diagonal" aria-hidden="true"></i>
+            </a>
+            <a class="ticket workshop" href="#workshops">
+              <img src="assets/activity-8.webp" alt="">
+              <h3>Творческие мастер-классы</h3>
+              <span>Керамика, акварель и фотография</span>
+              <i class="arrow diagonal" aria-hidden="true"></i>
+            </a>
+            <a class="ticket trial-ticket" href="#trials">
+              <img src="assets/activity-7.webp" alt="" loading="lazy">
+              <h3>Пробные занятия</h3>
+              <span>От утренней йоги до вечерних танцев</span>
+              <i class="arrow diagonal" aria-hidden="true"></i>
+            </a>
           </div>
         </section>
       </div>
@@ -53,7 +84,7 @@
       </section>
       <section id="quiz" class="page-section product-quiz" hidden>
         <a class="back" href="#top">← Главная</a>
-        <h1>Какое хобби мне подойдёт?</h1><p class="page-note">Четыре вопроса — и несколько идей из учебного каталога.</p>
+        <h1>Какое хобби мне подойдёт?</h1><p class="page-note">Ответь на четыре вопроса, чтобы подобрать занятия из каталога.</p>
         <div class="panel"><form id="quiz-form">
           <label>1. Что тебе интереснее?<select id="quiz-interest" required><option value="">Выбери вариант</option><option value="create">Создать что-нибудь своими руками</option><option value="move">Больше двигаться</option><option value="learn">Научиться новому навыку</option><option value="surprise">Попробовать что-нибудь неожиданное</option></select></label>
           <label>2. Какой бюджет комфортен?<select id="quiz-budget" required><option value="">Выбери вариант</option><option value="1500">До 1 500 ₽</option><option value="2500">До 2 500 ₽</option><option value="4000">До 4 000 ₽</option><option value="any">Бюджет не принципиален</option></select></label>
@@ -93,12 +124,11 @@
         </div>
         <p id="account-message" role="status" aria-live="polite"></p><p id="account-mode" class="hint"></p>
       </section>
-      <section id="search" class="panel search-panel" aria-labelledby="search-title">
+      <section id="search" class="page-section search-panel" aria-labelledby="search-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Каталог</p>
-            <h2 id="search-title">Что вы хотите попробовать?</h2>
-            <p class="hint">Выберите нужные фильтры и нажмите «Найти занятия».</p>
+            <h1 id="search-title">Каталог занятий</h1>
+            <p class="hint">Выбери фильтры и нажми «Найти занятия».</p>
           </div>
           <span id="search-catalog-count" class="status-pill" role="status"></span>
         </div>
@@ -178,17 +208,21 @@
         <div id="results-grid" class="cards"></div>
       </section>
 
-      <section id="how-it-works" class="panel how-it-works" aria-labelledby="how-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Всё просто</p>
-            <h2 id="how-title">Как это работает</h2>
-          </div>
-        </div>
-        <div class="steps-grid">
-          <article class="step-card"><span class="step-number">01</span><h3>Выберите параметры</h3><p>Укажите направление, район, дату и бюджет.</p></article>
-          <article class="step-card"><span class="step-number">02</span><h3>Сравните занятия</h3><p>Посмотрите формат, расписание и стоимость.</p></article>
-          <article class="step-card"><span class="step-number">03</span><h3>Сохраните или запланируйте</h3><p>Добавьте понравившееся в избранное или личные планы.</p></article>
+      <section id="how-it-works" class="how-it-works" aria-labelledby="how-title">
+        <h2 id="how-title">Перед первым занятием</h2>
+        <div>
+          <details class="step-card">
+            <summary>Как найти занятие рядом с домом?</summary>
+            <p>В каталоге выбери очный формат, район или станцию метро. Добавь другие условия, если нужно, и нажми «Найти занятия».</p>
+          </details>
+          <details class="step-card">
+            <summary>Что входит в стоимость?</summary>
+            <p>В афише указана цена первого посещения. Открой «Подробнее», чтобы узнать, входят ли в неё материалы и что стоит взять с собой.</p>
+          </details>
+          <details class="step-card">
+            <summary>Что произойдёт после записи?</summary>
+            <p>Занятие появится в календаре в разделе «Мои планы». Это учебная версия Goodok. Деньги не списываются, место в студии не бронируется.</p>
+          </details>
         </div>
       </section>
 
@@ -203,7 +237,7 @@
       </section>
 
       <section id="recent" class="page-section" hidden aria-labelledby="recent-title">
-        <div class="section-heading"><h2 id="recent-title">Вы недавно смотрели</h2><button class="button secondary" id="clear-history" type="button">Очистить историю</button></div>
+        <div class="section-heading"><h2 id="recent-title">Недавно просмотренные занятия</h2><button class="button secondary" id="clear-history" type="button">Очистить историю</button></div>
         <p class="hint">Последние шесть занятий. История сохраняется для текущего профиля в этом браузере.</p>
         <div id="recent-grid" class="cards"></div>
       </section>
@@ -238,12 +272,13 @@
         </div>
         <div id="metrics-grid" class="metrics-grid"></div>
       </section>
+      <p class="demo-notice" role="note"><strong>Учебная версия.</strong> Площадки, цены и расписание приведены для примера. Запись сохраняется в личном календаре Goodok.</p>
     </main>
 
     <footer class="container site-footer"><a class="brand" href="#top">Goodok</a><span>Учебная афиша Москвы</span><a href="#metrics">Метрики MVP</a></footer>
     <div id="toast" class="toast" role="status"></div>
     <aside id="share-fallback" class="panel share-panel" hidden aria-label="Поделиться занятием">
-      <label>Ссылка на занятие — выделите и скопируйте<input id="share-url" readonly /></label>
+      <label>Ссылка на занятие<input id="share-url" readonly /></label>
       <button id="close-share" class="button secondary" type="button">Закрыть</button>
     </aside>
     <aside id="share-menu" class="panel floating-panel" hidden role="dialog" aria-labelledby="share-title">

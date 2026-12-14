@@ -27,6 +27,8 @@ STATIC = {"goodok-product.js", "goodok-product.css", "assets/goodok-creative.svg
           "assets/hobby-map.webp", "assets/goodok-type.woff", "assets/Roboto-OFL.txt"}
 STATIC.update({f"assets/goodok-{name}.svg" for name in ("photo", "chess", "theatre", "craft", "flowers", "drawing")})
 ACTIVITY_IDS = set(range(1, 21))
+STATIC.update({"assets/caveat.woff", "assets/Caveat-OFL.txt", "assets/credits.md"})
+STATIC.update(f"assets/activity-{activity_id}.webp" for activity_id in ACTIVITY_IDS)
 
 
 class Problem(Exception):

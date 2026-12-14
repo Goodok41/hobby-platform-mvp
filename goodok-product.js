@@ -44,12 +44,19 @@ const GoodokProduct = (function productFactory(){
       .sort((a,b)=>Number(b.beginner===true)-Number(a.beginner===true)||start(a)-start(b)||a.firstPrice-b.firstPrice||a.id-b.id).slice(0,3)
       .map(a=>({activity:a,reason:[reason[q.interest],q.company==='friend'?'можно с другом':q.company==='solo'?'можно одному':q.company==='group'?'групповой формат':'',q.where==='online'?'онлайн':q.where==='center'?'в центре Москвы':q.where==='near'?`район или метро: ${q.location}`:'',Number.isFinite(q.maxPrice)?`в пределах ${q.maxPrice.toLocaleString('ru-RU')} ₽`:null,a.beginner===true?'подходит новичкам':null].filter(Boolean).join(' · ')}));
   }
-  const art={'Творчество':'creative','Спорт':'sport','Танцы':'dance','Музыка':'music','Кулинария':'cooking','Языки':'language','Фотография':'photo','Шахматы':'chess','Театр':'theatre','Рукоделие':'craft','Флористика':'flowers'};
-  const image=a=>`assets/goodok-${(a.id === 9 ? 'photo' : [8,19].includes(a.id) ? 'drawing' : art[a.category])||'creative'}.svg`;
+  const image = a => "assets/activity-" + a.id + ".webp";
   const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const yesNo=v=>v===true?'Да':v===false?'Нет':'Уточняется';
   const money=v=>Number.isFinite(v)?`${v.toLocaleString('ru-RU')} ₽`:'Уточняется';
-  function badges(a){return `<div class="visit-badges"><span>${a.beginner===true?'Для новичков':a.beginner===false?'Нужен опыт':'Уровень: уточняется'}</span><span>${a.friend===true?'Можно с другом':a.friend===false?'Индивидуально':'Вдвоём: уточняется'}</span><span>${a.materials===true?'Материалы включены':a.materials===false?'Материалы отдельно':'Материалы: уточняются'}</span>${a.duration?`<span>${a.duration} мин</span>`:''}</div>`;}
+  function badges(a) {
+    const details = [
+      a.duration && a.duration + ' мин',
+      a.beginner === true ? 'Для новичков' : a.beginner === false ? 'Нужен опыт' : null,
+      a.friend === true ? 'Можно с другом' : a.friend === false ? 'Индивидуально' : null,
+      a.materials === true ? 'Материалы включены' : a.materials === false ? 'Материалы отдельно' : null
+    ].filter(Boolean);
+    return '<div class="visit-badges">' + details.map(text => '<span>' + text + '</span>').join('') + '</div>';
+  }
   function detailFields(a){
     const fields=[['Стоимость первого посещения',money(a.firstPrice)],['Пробное занятие',yesNo(a.trial)],['Специальная цена первого посещения',yesNo(a.specialPrice)],['Подходит новичкам',yesNo(a.beginner)],['Можно с другом',yesNo(a.friend)],['Материалы и оборудование включены',yesNo(a.materials)],['Дополнительные расходы',a.extra??'Уточняются'],['Продолжительность',a.duration?`${a.duration} мин`:'Уточняется'],['Что взять с собой',a.bring??'Уточняется'],['Отмена или перенос',a.cancellation??'Уточняется'],['Формат',a.format],['Район / метро',a.format==='Онлайн'?'Не требуется':[a.district,a.metro].filter(Boolean).join(' / ')||'Уточняется'],['Адрес и контакт студии','Не указаны — учебный каталог']];
     return `<dl class="visit-fields">${fields.map(([label,value])=>`<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;

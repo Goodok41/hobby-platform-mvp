@@ -5,7 +5,7 @@
   const message = text => { $("#account-message").textContent = text; };
 
   function drawAvatar(element, profile) {
-    element.textContent = profile ? Array.from(profile.name)[0].toLocaleUpperCase("ru") : "◉";
+    element.textContent = profile ? Array.from(profile.name)[0].toLocaleUpperCase("ru") : "";
     if (profile?.avatar) {
       const img = new Image();
       img.src = profile.avatar;
