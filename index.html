@@ -9,16 +9,22 @@
     <meta name="color-scheme" content="only light" />
     <meta name="theme-color" content="#faf9f3" />
     <meta name="description" content="Goodok — мастер-классы, пробные занятия и хобби в Москве." />
+    <link rel="stylesheet" href="assets/leaflet/leaflet.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="goodok-product.css" />
+    <link rel="stylesheet" href="community.css" />
   </head>
   <body>
     <a class="skip" href="#main-content">К содержанию</a>
+    <svg class="icon-source" width="0" height="0" aria-hidden="true">
+      <symbol id="bubble" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-9 9c-1.6 0-3-.3-4.3-1L3 20.5l1.5-4.6A9 9 0 1 1 21 11Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+    </svg>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="#top" aria-label="Goodok, главная"><i class="brand-mark" aria-hidden="true"></i>Goodok</a>
         <nav class="nav" aria-label="Основная навигация">
           <a href="#search">Каталог</a><a href="#saved">Избранное</a><a href="#bookings">Мои планы</a>
+          <button id="chat-hub" type="button" aria-haspopup="dialog" aria-controls="event-chat" hidden><svg aria-hidden="true"><use href="#bubble"/></svg>Чаты</button>
         </nav>
         <span class="city"><svg width="17" height="20" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 22C9 21 2 14 2 9a8 8 0 1 1 16 0c0 5-7 12-8 13Z"/><circle cx="10" cy="9" r="2.8"/></svg>Москва</span>
         <a class="account-link" href="#account"><span class="mini-avatar" aria-hidden="true"></span><span id="account-label">Войти</span></a>
@@ -188,6 +194,14 @@
             <h2 id="results-title" tabindex="-1">Подходящие занятия</h2>
             <p id="surprise-note" class="page-note" hidden></p>
           </div>
+          <div id="catalog-views" role="group" aria-label="Вид каталога" hidden>
+            <button id="show-grid" type="button" aria-pressed="true" aria-controls="results-grid">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Плитка
+            </button>
+            <button id="show-map" type="button" aria-pressed="false" aria-controls="map-results">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></svg>На карте
+            </button>
+          </div>
           <div id="surprise-actions" class="results-controls" hidden>
             <button type="button" id="next-surprise" class="button outline">Ещё идея</button>
             <button type="button" id="back-to-results" class="button secondary">К результатам поиска</button>
@@ -206,6 +220,35 @@
           </div>
         </div>
         <div id="results-grid" class="cards"></div>
+        <div id="map-results" hidden>
+          <div class="map-board">
+            <div class="map-frame">
+              <div id="moscow-map" role="region" aria-label="Карта занятий в Москве"></div>
+              <button id="all-pins" type="button" class="button" title="Показать все метки">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="3"/></svg>
+                Все метки
+              </button>
+              <p id="map-feedback" hidden></p>
+            </div>
+            <aside class="map-rail" aria-label="Занятия на карте">
+              <div class="map-tabs" role="group" aria-label="Формат на карте">
+                <button id="map-offline" type="button" aria-pressed="true">Очно</button>
+                <button id="map-online" type="button" aria-pressed="false">Онлайн</button>
+              </div>
+              <div id="map-index"></div>
+              <section id="map-picked" hidden aria-label="Выбранное занятие">
+                <div class="pin-toolbar">
+                  <button type="button" id="pin-close" aria-label="Закрыть карточку и вернуться к списку">← Назад</button>
+                  <span id="pin-position" role="status"></span>
+                  <button type="button" id="pin-prev" aria-label="Предыдущее занятие">←</button>
+                  <button type="button" id="pin-next" aria-label="Следующее занятие">→</button>
+                </div>
+                <div id="pin-body"></div>
+              </section>
+            </aside>
+          </div>
+          <p class="map-caption">Москва. Метки указывают на станции метро, цифры показывают число занятий рядом. Точные адреса учебных площадок не указаны.</p>
+        </div>
       </section>
 
       <section id="how-it-works" class="how-it-works" aria-labelledby="how-title">
@@ -311,10 +354,47 @@
         </div>
       </section>
     </dialog>
+    <dialog id="event-chat" aria-labelledby="chat-title">
+      <div class="chat-head">
+        <button id="chat-back" type="button" aria-label="К списку чатов">←</button>
+        <h2 id="chat-title">Чаты</h2>
+        <button id="chat-close" type="button" aria-label="Закрыть чаты" autofocus>×</button>
+      </div>
+      <p id="chat-mode">Учебные чаты. Переписка остаётся в этом браузере.</p>
+      <div id="chat-list"></div>
+      <div id="chat-room" hidden>
+        <div id="chat-event"></div>
+        <div id="chat-log" role="log" aria-label="Сообщения" aria-live="polite" tabindex="0"></div>
+        <div id="chat-welcome">
+          <p>Можно познакомиться до записи на занятие.</p>
+          <button type="button" id="chat-join" class="button primary">Присоединиться</button>
+        </div>
+        <div id="chat-compose" hidden>
+          <div class="chat-input">
+            <textarea id="chat-text" rows="2" maxlength="500" placeholder="Напиши сообщение" aria-label="Сообщение" aria-describedby="chat-limit"></textarea>
+            <button type="button" id="chat-send" aria-label="Отправить сообщение" title="Отправить сообщение" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l18 8-18 8 3-8zM6 12h15"/></svg>
+            </button>
+          </div>
+          <div id="chat-confirm" hidden>
+            <p>Выйти и удалить свои сообщения из этого чата?</p>
+            <button type="button" class="button secondary" id="chat-stay">Остаться</button>
+            <button type="button" class="button primary" id="chat-remove">Выйти и удалить</button>
+          </div>
+          <div class="chat-foot">
+            <button type="button" id="chat-leave">Выйти из чата</button>
+            <span id="chat-limit">0 / 500</span>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <script src="mode.js"></script>
     <script src="accounts.js"></script>
     <script src="goodok-product.js"></script>
     <script src="app.js"></script>
+    <script src="event-chats.js"></script>
     <script src="profile.js"></script>
+    <script src="assets/leaflet/leaflet.js"></script>
+    <script src="catalog-map.js"></script>
   </body>
 </html>

@@ -103,7 +103,7 @@
     ? "Профиль, аватар и ваши занятия доступны с другого устройства после входа."
     : "Локальный деморежим. Аккаунт, аватар и планы хранятся в этом браузере.";
   // Restore the session before allowing account or activity mutations.
-  update(() => api("session"));
+  update(() => api("session")).then(() => window.goodokChats?.openLinkedRoom());
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && window.GOODOK_SERVER && !busy) update(() => api("session"));
   });

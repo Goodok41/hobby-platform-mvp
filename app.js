@@ -72,6 +72,7 @@ let activeProfile = null;
 let accountLoading = false;
 let sessionRestored = false;
 function applyProfile(profile) {
+  if (activeProfile?.email !== profile?.email) window.goodokChats?.close();
   activeProfile = profile;
   sessionRestored = true;
   const {saved, bookings, searches, bookingDates} = profile || guestState();
@@ -129,6 +130,10 @@ function card(activity, detailed = false, planned = false) {
           <button class="button ${isSaved ? "secondary remove-saved-button" : "primary save-button"}" data-id="${activity.id}" type="button">${isSaved ? "Удалить из избранного" : "Сохранить"}</button>
           <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" data-date="${activity.date}" data-time="${activity.time}" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Записаться"}</button>
         </div>
+        <button class="chat-link" type="button" data-chat-id="${activity.id}" data-date="${activity.date}" data-time="${activity.time}" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#bubble"/></svg>
+          <span>${window.goodokChats?.joined(activity) ? "Открыть чат" : "Присоединиться к чату"}</span>
+        </button>
       </div>
     </div>
   </article>`;
@@ -162,7 +167,9 @@ function renderResults(items) {
   $("#result-count").textContent = count;
   let emptyMessage = "Подходящих занятий нет. Попробуйте изменить условия поиска или нажмите «Удиви меня».";
   if (!items.length && !upcomingActivities().length) emptyMessage = "В учебном расписании пока нет предстоящих занятий.";
-  resultsGrid.innerHTML = items.length ? sortedResults(items).map(card).join("") : `<div class="empty">${emptyMessage}</div>`;
+  const ordered = sortedResults(items);
+  resultsGrid.innerHTML = ordered.length ? ordered.map(card).join("") : `<div class="empty">${emptyMessage}</div>`;
+  window.goodokMap?.update(ordered, emptyMessage);
 }
 
 function renderSaved() {
@@ -403,6 +410,7 @@ const pages = {top:["home","how-it-works","recent"], "how-it-works":["how-it-wor
 Object.keys(collections).forEach(key => { pages[key] = ["collection"]; });
 const pageTitles = {top:"твоё место для хобби","how-it-works":"Как это работает",search:"Каталог",results:"Каталог",saved:"Избранное",bookings:"Мои планы",metrics:"Метрики",account:"Личный кабинет",quiz:"Какое хобби мне подойдёт?"};
 function renderPage(event) {
+  window.goodokChats?.close();
   closeCalendarPreview();
   closeShareMenu(false);
   const key = route();
@@ -423,6 +431,7 @@ function renderPage(event) {
   if (key === "saved") renderSaved();
   if (key === "top" || key === "search" || key === "results") renderRecent();
   if (key === "bookings") { if (lastPageRoute !== "bookings") focusPlanMonth(); renderBookings(); }
+  const returningToMap = key === "search" && detailId(lastPageRoute) !== null && window.goodokMap?.active();
   lastPageRoute = key;
   document.title = "Goodok — " + (id !== null ? (activities.find(a=>a.id===id)?.title || "Занятие") : pageTitles[key] || collections[key]?.title || pageTitles.top);
   document.querySelectorAll(".site-header a").forEach(a => {
@@ -430,7 +439,7 @@ function renderPage(event) {
     else a.removeAttribute("aria-current");
   });
   if (event) $("#main-content").focus({preventScroll:true});
-  if (key === "results") $("#results").scrollIntoView();
+  if (key === "results" || returningToMap) $("#results").scrollIntoView();
   else window.scrollTo({top:0,behavior:"instant"});
 }
 $(".skip").addEventListener("click", event => {
@@ -558,6 +567,7 @@ async function copyActivityLink(id,trigger) {
   if (!activities.some(a=>a.id===id)) return;
   const url = new URL(window.location.href);
   if (!['http:','https:','file:'].includes(url.protocol)) { toast("Откройте сайт в отдельной вкладке, чтобы поделиться ссылкой."); return; }
+  url.searchParams.delete("view");
   url.hash=`activity-${id}`;
   try {
     await navigator.clipboard.writeText(url.href);
@@ -649,6 +659,7 @@ function shareData(id) {
   if(!activity)return null;
   const url=new URL(window.location.href);
   if(!['http:','https:','file:'].includes(url.protocol))return null;
+  url.searchParams.delete("view");
   url.hash=`activity-${id}`;
   return {title:activity.title,text:activity.title,url:url.href};
 }

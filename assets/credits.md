@@ -26,3 +26,13 @@
 | [activity-20.webp](activity-20.webp) | Шахматы: тактика для начинающих | [Pavel Danilyuk](https://www.pexels.com/photo/person-playing-chess-game-on-chess-board-8438873/) |
 
 Основной текст набран [Roboto](Roboto-OFL.txt). Для рукописных подписей используется кириллический набор [Caveat SemiBold](https://github.com/google/fonts/tree/main/ofl/caveat), сокращённый до нужных на главной странице букв. Оба шрифта распространяются по лицензии [SIL Open Font License 1.1](Caveat-OFL.txt).
+
+## Карта Москвы
+
+[OpenFreeMap](https://openfreemap.org/) · [© OpenMapTiles](https://openmaptiles.org/) · Данные [© OpenStreetMap и участники](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+[Карта](moscow.webp) отрисована для Goodok из векторных данных [OpenFreeMap](https://tiles.openfreemap.org/planet), выпуск `20261122_124456_pt`. Использованы 42 фрагмента на масштабе 12 (семь столбцов 2472–2478 и шесть строк 1277–1282). Из тех же данных взяты подписи районов. Покрытие ограничено частью Москвы, где находятся занятия из каталога. Изображение и подписи локальны, ключи для просмотра не требуются.
+
+Координаты станций взяты из [справочника метро Москвы hh.ru](https://api.hh.ru/metro/1). При наличии нескольких одноимённых станций выбрана одна станция пересадочного узла. Ближайшие станции указаны в учебных данных Goodok. Внешняя ссылка из карточки показывает выбранный ориентир в [Яндекс Картах](https://yandex.ru/maps/213/moscow/?ll=37.617700%2C55.755863&z=10).
+
+Масштабирование и перемещение карты обеспечивает [Leaflet 1.9.4](https://leafletjs.com/), [лицензия BSD-2-Clause](leaflet/Leaflet-LICENSE.txt).
