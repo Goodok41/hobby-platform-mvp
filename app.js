@@ -135,7 +135,7 @@ function card(activity, detailed = false, planned = false) {
           <button class="button ${isBooked ? "secondary cancel-booking-button" : "outline booking-button"}" data-id="${activity.id}" type="button" data-date="${activity.date}" data-time="${activity.time}" ${past && !isBooked ? "disabled" : ""}>${isBooked ? "Удалить из планов" : past ? "Занятие прошло" : "Записаться"}</button>
         </div>
         <button class="chat-link" type="button" data-chat-id="${activity.id}" data-date="${activity.date}" data-time="${activity.time}" aria-haspopup="dialog">
-          <svg aria-hidden="true"><use href="#bubble"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><use href="#bubble"/></svg>
           <span>${window.goodokChats?.joined(activity) ? "Открыть чат" : "Присоединиться к чату"}</span>
         </button>
       </div>

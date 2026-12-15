@@ -79,7 +79,7 @@
 
   function info(a) {
     const day = new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long"}).format(new Date(a.date+"T12:00:00"));
-    return '<img alt="" src="'+GoodokProduct.image(a)+'"><span><strong>'+escape(a.title)+'</strong><small>'+
+    return '<img alt="" width="54" height="54" src="'+GoodokProduct.image(a)+'"><span><strong>'+escape(a.title)+'</strong><small>'+
       day+" · "+a.time+" мск · "+escape(a.metro ? "м. "+a.metro : "Онлайн")+'</small></span>';
   }
 

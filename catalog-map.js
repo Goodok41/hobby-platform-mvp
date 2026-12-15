@@ -137,7 +137,7 @@
       button.dataset.activities = items.map(a => a.id).join(",");
       button.setAttribute("aria-label", name + ". Занятий: " + items.length);
       button.setAttribute("aria-controls","map-picked");
-      button.innerHTML = '<img alt="" src="'+GoodokProduct.image(items[0])+'"><b>'+items.length+'</b>';
+      button.innerHTML = '<img alt="" width="42" height="42" src="'+GoodokProduct.image(items[0])+'"><b>'+items.length+'</b>';
       const width=7+name.length*3.65;
       const left=map.layerPointToContainerPoint(point).x;
       const offset=Math.max(width+2-left,Math.min(0,canvas.clientWidth-left-width-2));
@@ -211,7 +211,7 @@
     const day = new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short"});
     index.innerHTML = pool.map(a =>
       '<button class="map-row" type="button" data-activity="'+a.id+'">'+
-      '<img alt="" src="'+GoodokProduct.image(a)+'"><span><strong>'+escape(a.title)+'</strong>'+
+      '<img alt="" width="72" height="72" src="'+GoodokProduct.image(a)+'"><span><strong>'+escape(a.title)+'</strong>'+
       '<small>'+escape(online ? 'Онлайн' : 'м. '+a.metro)+' · '+day.format(new Date(a.date+'T12:00:00'))+' · '+a.time+'</small>'+
       '<small>'+escape(GoodokProduct.money(a.firstPrice))+'</small></span></button>'
     ).join("");

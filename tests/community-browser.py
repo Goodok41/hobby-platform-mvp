@@ -13,6 +13,58 @@ def pin_ids(page):
         'els=>els.flatMap(el=>el.dataset.activities.split(",").map(Number)).sort((a,b)=>a-b)')
 
 
+def check_catalog_layout(browser, url):
+    # Reproduce the lost community stylesheet even if it returns in a later refactor.
+    for width in (1440, 390):
+        page = browser.new_page(viewport={'width': width, 'height': 865},
+                                device_scale_factor=1.25, reduced_motion='reduce')
+        page.set_default_timeout(6000)
+        page.route('**/community.css*', lambda route: route.abort())
+        page.goto(url + '#search')
+        ready(page)
+        loc = page.locator
+
+        def square(selector, size):
+            el = loc(selector).first
+            expect(el).to_be_visible()
+            rect = el.bounding_box()
+            assert rect['width'] == rect['height'] == size, (width, selector, rect)
+
+        expect(loc('#chat-hub')).to_be_visible()
+        assert loc('#chat-hub').bounding_box()['height'] <= 44
+        if width > 480:
+            square('#chat-hub svg', 20)
+        expect(loc('#catalog-views')).to_have_css('display', 'flex')
+        for view in ('#show-grid', '#show-map'):
+            square(view + ' svg', 20 if width > 700 else 17)
+        expect(loc('#show-grid')).to_have_attribute('aria-pressed', 'true')
+        loc('#show-map').click()
+        expect(loc('#show-map')).to_have_attribute('aria-pressed', 'true')
+        expect(loc('.map-board')).to_have_css('display', 'grid')
+        expect(loc('.event-pin')).to_have_count(18)
+        rect = loc('#moscow-map').bounding_box()
+        assert rect['width'] >= 300 and 400 <= rect['height'] <= 660, rect
+        square('#all-pins svg', 20)
+        square('.map-row img', 72)
+        square('.event-pin', 48)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+        loc('#chat-hub').click()
+        expect(loc('#event-chat')).to_be_visible()
+        rect = loc('#event-chat').bounding_box()
+        assert rect['width'] <= min(428, width) and rect['height'] <= 660, rect
+        square('.chat-row img', 54)
+        loc('.chat-row[data-room="1"]').click()
+        square('#chat-event img', 54)
+        loc('#chat-join').click()
+        square('#chat-send svg', 20)
+        loc('#chat-close').click()
+        loc('#show-grid').click()
+        expect(loc('#map-results')).to_be_hidden()
+        expect(loc('#results-grid .card')).to_have_count(68)
+        page.close()
+
+
 def exercise(browser, url, mobile=False):
     context = browser.new_context(viewport={'width': 390 if mobile else 1360, 'height': 850},
                                   locale='ru-RU', reduced_motion='reduce', has_touch=mobile, is_mobile=mobile)
@@ -250,6 +302,8 @@ if __name__ == '__main__':
                     exercise(browser,url,mobile)
                     print(command[0], 'touch' if mobile else 'desktop', 'map and chats PASS',flush=True)
                 if command[0]=='-m':
+                    check_catalog_layout(browser, url)
+                    print('Layout without community.css PASS', flush=True)
                     resize_and_storage(browser,url)
                     print('18 widths and sandboxed preview PASS',flush=True)
                 fallback(browser,url)
