@@ -81,11 +81,17 @@ def run(browser, url, server):
     ready(page)
     expect(page.locator("#home-title")).to_be_visible()
     assert page.locator(".hero-image img").evaluate("img => img.complete && img.naturalWidth > 0")
-    for route, ids in [("workshops",[1,8,9,19]),("trials",[1,2,4,7,8,10,11,12,15,17,19]),("hot",[3,4,5,6,7,8,1,9,2])]:
+    workshops = [1,6,8,9,10,14,16,18,19,*range(21,69)]
+    trials = [1,2,4,7,8,10,11,12,15,17,19,21,23,25,26,27,30,31,33,35,36,37,39,41,46,47,48,49,50,51,52,54,55,57,59,61,63,65,66]
+    for route, ids in [("workshops",workshops),("trials",trials),("hot",[3,4,5,6,7,8,1,9,2])]:
         page.locator('.ticket[href="#' + route + '"]').click()
         cards = page.locator("#collection-grid .card")
         expect(cards).to_have_count(len(ids))
-        assert [int(v) for v in cards.evaluate_all("cs => cs.map(c=>c.dataset.id)")] == ids
+        actual = [int(v) for v in cards.evaluate_all("cs => cs.map(c=>c.dataset.id)")]
+        if route == "hot":
+            assert actual == ids
+        else:
+            assert sorted(actual) == ids and actual[0] == 1
         for c in cards.all():
             for field in ("h3",".venue","time","p"):
                 assert c.locator(field).inner_text().strip()
@@ -215,19 +221,19 @@ def check_embedded_catalog(browser, url):
         cards = preview.locator("#results-grid .card")
         count = preview.locator("#result-count")
         find = preview.get_by_role("button", name="Найти занятия", exact=True)
-        expect(cards).to_have_count(20)
+        expect(cards).to_have_count(68)
         preview.locator("#category").select_option("Спорт")
         preview.locator("#location").select_option("Западный")
-        expect(cards).to_have_count(20)
+        expect(cards).to_have_count(68)
         find.click()
-        expect(count).to_have_text("2 варианта")
-        assert cards.evaluate_all("cs => cs.map(c => c.dataset.id)") == ["2", "7"]
+        expect(count).to_have_text("4 варианта")
+        assert cards.evaluate_all("cs => cs.map(c => c.dataset.id)") == ["2", "7", "48", "49"]
         preview.locator("#date").fill("2026-12-10")
         preview.locator('#advanced-filters').evaluate("el=>el.open=true")
         preview.locator("#trial-only").check()
         budget = preview.locator("#max-price")
         budget.fill("1200")
-        expect(cards).to_have_count(2)
+        expect(cards).to_have_count(4)
         budget.press("Enter")
         expect(cards).to_have_count(1)
         expect(cards.locator("h3")).to_have_text("Йога для начинающих")

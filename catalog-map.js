@@ -2,16 +2,7 @@
 // never invented street addresses for the demo venues. See assets/credits.md.
 (() => {
   "use strict";
-  const stations = new Map([
-    ["Сокол", [55.805564, 37.515245]],
-    ["Аэропорт", [55.800441, 37.530477]],
-    ["Тверская", [55.765343, 37.603918]],
-    ["Арбатская", [55.752312, 37.603490]],
-    ["Киевская", [55.743117, 37.564132]],
-    ["Славянский бульвар", [55.729542, 37.470973]],
-    ["Улица 1905 года", [55.763944, 37.562271]],
-    ["Таганская", [55.742396, 37.653334]]
-  ]);
+  const stations = GoodokCatalog.stations;
   const labels = [
     ["Хамовники",55.729225,37.572942], ["Сокольники",55.792331,37.686238],
     ["Марьина Роща",55.797831,37.610986], ["Раменки",55.701835,37.504106],
@@ -68,7 +59,7 @@
     }).addTo(map);
     L.control.zoom({position:"topright",zoomInTitle:"Приблизить",zoomOutTitle:"Отдалить"}).addTo(map);
     marks = L.layerGroup().addTo(map);
-    map.on("zoomend", drawPins);
+    map.on("zoomend", () => drawPins());
     map.on("click", () => closePlace());
     if (window.ResizeObserver) {
       new ResizeObserver(() => {
@@ -81,6 +72,9 @@
     if (!map || !canvas.offsetWidth || missing) return;
     map.stop();
     map.invalidateSize({pan:false});
+    // A resize can start an automatic pan back inside the atlas. Finish it
+    // before laying out markers in the new viewport (especially at 760/761px).
+    map.stop();
     // Compute from the fixed atlas, never from a previous (possibly larger) screen's minZoom.
     const extent=map.project(atlas[0],12).subtract(map.project(atlas[1],12));
     const scale=Math.max(canvas.clientWidth/Math.abs(extent.x),canvas.clientHeight/Math.abs(extent.y));
@@ -88,27 +82,32 @@
     const points = local.map(a => stations.get(a.metro));
     if (points.length) map.fitBounds(points, {padding:[48,78], maxZoom:12.9, animate:false, reset:true});
     else map.setView([55.755863,37.617700], 12);
-    drawPins();
+    map.stop();
+    drawPins(true);
   }
 
   // One marker per station. At small scales, displace overlapping buttons in
   // screen pixels and draw a leader back to the actual station.
-  function separate(point, placed) {
-    const fits = p => placed.every(c=>c.point.distanceTo(p)>=59);
+  function separate(point, placed, overview) {
+    const width=canvas.clientWidth, height=canvas.clientHeight;
+    const fits = p => {
+      const {x,y}=map.layerPointToContainerPoint(p);
+      if (overview && (x<28 || y<36 || x>width-33 || y>height-42 ||
+          (y<78 && x<147) || (x>width-84 && y<130))) return false;
+      return placed.every(c=>c.point.distanceTo(p)>=56);
+    };
     if (fits(point)) return point;
-    for (let distance=6; distance<=132; distance+=6) {
-      for (let i=0; i<16; i++) {
-        const angle=i*Math.PI/8;
+    for (let distance=6; distance<=(overview ? 270 : 132); distance+=6) {
+      for (let i=0; i<32; i++) {
+        const angle=i*Math.PI/16;
         const p=point.add([distance*Math.cos(angle),distance*Math.sin(angle)]).round();
-        const pos=map.layerPointToContainerPoint(p);
-        if (pos.x<31 || pos.y<64 || pos.x>canvas.clientWidth-34 || pos.y>canvas.clientHeight-45) continue;
         if (fits(p)) return p;
       }
     }
     return point;
   }
 
-  function drawPins() {
+  function drawPins(overview=false) {
     clearTimeout(hoverTimer);
     if (!marks || !mode || !canvas.offsetWidth) return;
     marks.clearLayers();
@@ -117,7 +116,7 @@
       const items=local.filter(a=>a.metro===name);
       if (!items.length) continue;
       const origin=map.latLngToLayerPoint(coords);
-      const point=separate(origin,clusters);
+      const point=separate(origin,clusters,overview);
       const anchor=map.layerPointToLatLng(point);
       if (point.distanceTo(origin)>26) {
         L.polyline([coords,anchor],{color:"#333a24",weight:1.5,interactive:false}).addTo(marks);
@@ -143,6 +142,9 @@
       const left=map.layerPointToContainerPoint(point).x;
       const offset=Math.max(width+2-left,Math.min(0,canvas.clientWidth-left-width-2));
       for (const y of [40,-42]) {
+        const top=map.layerPointToContainerPoint(point).y+y;
+        if (top < 10 || top > canvas.clientHeight-30 ||
+            (top<58 && left+offset-width<140) || (top<110 && left+offset+width>canvas.clientWidth-60)) continue;
         if (!reserve(point.x+offset,point.y+y,width,10)) continue;
         const label=document.createElement("span");
         label.textContent=name;

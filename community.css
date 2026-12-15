@@ -164,7 +164,7 @@ html:not(.chats-ready) .chat-link { display:none; }
 }
 @media (max-width:760px) {
   .map-board { height:auto; grid-template-columns:100%; }
-  .map-frame { height:clamp(320px,55dvh,475px); border-radius:10px 10px 0 0; }
+  .map-frame { height:clamp(416px,55dvh,475px); border-radius:10px 10px 0 0; }
   #map-index { max-height:320px; }
   .map-frame .leaflet-control-zoom { margin:8px 8px 0 0; }
   #all-pins { top:8px; left:8px; font-size:.82rem; padding:8px 10px; }

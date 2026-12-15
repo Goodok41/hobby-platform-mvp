@@ -40,7 +40,7 @@ frame.onload = async () => {
     const ordered = (items) => [...items].sort((a,b)=>(a.date+'T'+a.time).localeCompare(b.date+'T'+b.time)).map(a=>a.id).join();
     const fromDate = date => catalog.filter(a=>a.date>=date).map(a=>a.id).join();
     get('reset-metrics').click();
-    assert(ids().length === 20 && frame.contentWindow.eval('activities.every(a=>isUpcoming(a))'), 'Initial catalog excludes past activities');
+    assert(ids().length === 68 && frame.contentWindow.eval('activities.every(a=>isUpcoming(a))'), 'Initial catalog excludes past activities');
     assert(!get('hero-stats') && !get('quick-categories') && !doc.querySelector('.quick-category'), 'Removed hero statistics and quick categories');
     assert(get('hero-copy').textContent.includes('Москве') && get('hero-copy').textContent.includes('онлайн'), 'Hero copy explains location and formats');
     assert(doc.querySelector('meta[name="description"]') && doc.querySelector('meta[property="og:title"]') && doc.querySelector('meta[property="og:description"]') && doc.querySelector('meta[name="theme-color"]'), 'SEO and Open Graph metadata');
@@ -100,7 +100,7 @@ frame.onload = async () => {
     get('reset-filters').click();
     assert(ids().length === 1 && get('max-price').value === '', 'Reset clears form without replacing recommendation');
     search();
-    assert(ids().length === 20, 'Submitting cleared filters restores normal search');
+    assert(ids().length === 68, 'Submitting cleared filters restores normal search');
     setFilter('category', 'Творчество');
     search();
     assert(ids().join() === creative, 'Creativity excludes past activities');
@@ -154,7 +154,7 @@ frame.onload = async () => {
     get('search-form').reset();
     search();
     sort('default');
-    assert(ids().length === 20, 'Restore catalog');
+    assert(ids().length === 68, 'Restore catalog');
     for (const width of [1200, 850, 768, 600, 375, 320]) {
       frame.style.width = width + 'px';
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -177,7 +177,7 @@ frame.onload = async () => {
     get('reset-filters').click();
     assert(get('date').value === '' && !get('trial-only').checked && ids().join() === fromDate(laterDate), 'Reset keeps the last search visible');
     search();
-    assert(ids().length === 20, 'Search with cleared controls restores upcoming catalog');
+    assert(ids().length === 68, 'Search with cleared controls restores upcoming catalog');
     document.querySelector('#report').textContent = 'PASS: search, surprise, future-date filtering, date lower bound, reset, trial, sorting, favorites, bookings, validation and responsive layout';
   } catch (error) {
     document.querySelector('#report').textContent = 'FAIL: ' + error.message;

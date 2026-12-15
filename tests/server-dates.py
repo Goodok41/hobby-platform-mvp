@@ -60,6 +60,12 @@ class PlanDates(unittest.TestCase):
             self.change(owner='two@test',kind='bookings',id=19,add=True,schedule=self.schedule)
         self.assertEqual(server.profile(self.db,'one@test')['bookings'],[])
 
+    def test_extended_catalog(self):
+        self.assertEqual(self.change(kind='saved',id=68,add=True)['saved'], [68])
+        self.assertEqual(self.change(kind='bookings',id=68,add=True,schedule=self.schedule)['bookingDates']['68'],self.schedule)
+        with self.assertRaises(server.Problem):
+            self.change(kind='saved',id=69,add=True)
+
     def test_reset_removes_schedule(self):
         self.change(kind='bookings',id=19,add=True,schedule=self.schedule)
         self.assertEqual(self.change(kind='reset')['bookingDates'],{})

@@ -221,6 +221,11 @@ input:focus, select:focus { border-color: #687637; }
 .form-message { color: #893b15; margin-top: 12px; }
 .form-message:empty { display: none; }
 .chips { margin: 22px 0; }
+.collection-choice { display: none; }
+@media (max-width: 700px) {
+  #collection-filters { display: none; }
+  .collection-choice { display: grid; gap: 6px; margin: 18px 0 22px; }
+}
 .chips button, .auth-tabs button { font: inherit; font-size: .92rem; font-weight: 580; border: 1px solid var(--line); border-radius: 999px; padding: 10px 15px; background: white; color: var(--ink); }
 .chips button[aria-pressed=true] { border-color: var(--ink); background: var(--ink); }
 .cards, .metrics-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 42px clamp(18px,2vw,30px); }

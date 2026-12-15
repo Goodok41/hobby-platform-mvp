@@ -26,8 +26,8 @@ LIFETIME = 30 * 24 * 3600
 STATIC = {"goodok-product.js", "goodok-product.css", "assets/goodok-creative.svg", "assets/goodok-sport.svg", "assets/goodok-dance.svg", "assets/goodok-music.svg", "assets/goodok-cooking.svg", "assets/goodok-language.svg", "index.html", "styles.css", "app.js", "profile.js", "accounts.js", "assets/pottery.webp",
           "assets/hobby-map.webp", "assets/goodok-type.woff", "assets/Roboto-OFL.txt"}
 STATIC.update({f"assets/goodok-{name}.svg" for name in ("photo", "chess", "theatre", "craft", "flowers", "drawing")})
-ACTIVITY_IDS = set(range(1, 21))
-STATIC.update({"catalog-map.js", "event-chats.js", "community.css", "assets/moscow.webp",
+ACTIVITY_IDS = set(range(1, 69))
+STATIC.update({"catalog.js", "catalog-map.js", "event-chats.js", "community.css", "assets/moscow.webp",
                "assets/leaflet/leaflet.js", "assets/leaflet/leaflet.css", "assets/leaflet/Leaflet-LICENSE.txt"})
 STATIC.update({"assets/caveat.woff", "assets/Caveat-OFL.txt", "assets/credits.md"})
 STATIC.update(f"assets/activity-{activity_id}.webp" for activity_id in ACTIVITY_IDS)

@@ -31,12 +31,13 @@ def exercise(browser, url, mobile=False):
     expect(loc('#moscow-map .leaflet-image-layer')).to_be_visible()
     loc('#moscow-map .leaflet-image-layer').evaluate('el=>el.decode()')
     pins = loc('.event-pin')
-    expect(pins).to_have_count(8)
-    local = [1,2,4,5,6,7,8,10,11,13,14,15,17,18,20]
+    expect(pins).to_have_count(18)
+    online = [3,9,12,16,19,42,57,61]
+    local = [i for i in range(1,69) if i not in online]
     assert pin_ids(page) == local
-    assert loc('#map-index button').count() == 15
+    assert loc('#map-index button').count() == 60
     loc('#map-online').click()
-    assert loc('#map-index button').evaluate_all('els=>els.map(el=>Number(el.dataset.activity))') == [3,9,12,16,19]
+    assert loc('#map-index button').evaluate_all('els=>els.map(el=>Number(el.dataset.activity))') == online
     loc('#map-index button').first.click()
     expect(loc('#pin-body .yandex-link')).to_have_count(0)
     expect(loc('#pin-body .chat-link')).to_be_visible()
@@ -44,7 +45,7 @@ def exercise(browser, url, mobile=False):
     loc('#map-offline').click()
     loc('.leaflet-control-zoom-in').click()
     loc('#all-pins').click()
-    expect(pins).to_have_count(8)
+    expect(pins).to_have_count(18)
     # Every thumbnail reaches its own set, including adjacent and shared stations.
     groups = pins.evaluate_all('els=>els.map(el=>el.dataset.activities)')
     for ids in groups:
@@ -63,7 +64,7 @@ def exercise(browser, url, mobile=False):
             assert link.scheme == 'https' and link.hostname == 'yandex.ru'
             query = parse_qs(link.query)
             lon,lat = map(float,query['ll'][0].split(','))
-            assert 37.4 < lon < 37.7 and 55.7 < lat < 55.82
+            assert 37.45 < lon < 37.79 and 55.67 < lat < 55.82
             assert query['pt'][0].startswith(query['ll'][0]+',')
         loc('#pin-close').click()
     # Search is applied only on explicit submit, including while viewing the map.
@@ -71,9 +72,9 @@ def exercise(browser, url, mobile=False):
     loc('#category').select_option('Спорт')
     assert pin_ids(page) == local
     search.click()
-    assert pin_ids(page) == [2,7]
+    assert pin_ids(page) == [2,7,47,48,49]
     loc('#max-price').fill('1199')
-    assert pin_ids(page) == [2,7]
+    assert pin_ids(page) == [2,7,47,48,49]
     search.click()
     expect(pins).to_have_count(0)
     expect(loc('#map-feedback')).to_contain_text('Подходящих занятий нет')
@@ -92,10 +93,10 @@ def exercise(browser, url, mobile=False):
     search.click()
     expect(pins).to_have_count(0)
     expect(loc('#map-feedback')).to_contain_text('онлайн')
-    expect(loc('#map-index button')).to_have_count(5)
+    expect(loc('#map-index button')).to_have_count(8)
     loc('#reset-filters').click()
     search.click()
-    pin = loc('.event-pin[data-activities="1,20"]')
+    pin = loc('.event-pin[data-activities="1,20,54"]')
     if mobile:
         pin.tap()
     else:
@@ -141,7 +142,7 @@ def exercise(browser, url, mobile=False):
     loc('#pin-close').click()
     loc('#show-grid').click()
     expect(loc('#map-results')).to_be_hidden()
-    expect(loc('#results-grid .card')).to_have_count(20)
+    expect(loc('#results-grid .card')).to_have_count(68)
     page.reload()
     ready(page)
     loc('#chat-hub').click()
@@ -185,7 +186,7 @@ def fallback(browser, url):
     page.locator('#map-index button').first.click()
     expect(page.locator('#pin-body .yandex-link')).to_be_visible()
     page.locator('#show-grid').click()
-    expect(page.locator('#results-grid .card')).to_have_count(20)
+    expect(page.locator('#results-grid .card')).to_have_count(68)
     context.close()
 
 
@@ -201,7 +202,7 @@ def resize_and_storage(browser, url):
     assert 'view=chat' not in page.evaluate('shareData(1).url')
     page.locator('#chat-close').click()
     page.goto(url+'?view=map#results')
-    expect(page.locator('.event-pin')).to_have_count(8)
+    expect(page.locator('.event-pin')).to_have_count(18)
     page.locator('#show-grid').click()
     for width in [320,360,375,390,480,600,700,701,740,760,761,768,820,980,1024,1200,1360,1920]:
         page.set_viewport_size({'width':width,'height':800})
@@ -211,7 +212,7 @@ def resize_and_storage(browser, url):
             const map=document.querySelector('#moscow-map').getBoundingClientRect();
             const pins=Array.from(document.querySelectorAll('.event-pin'));
             const rects=pins.map(el=>el.getBoundingClientRect());
-            return pins.length===8 && document.documentElement.scrollWidth<=innerWidth &&
+            return pins.length===18 && document.documentElement.scrollWidth<=innerWidth &&
                 rects.every((p,i)=>p.left>=map.left && p.right<=map.right && p.top>=map.top && p.bottom<=map.bottom &&
                     document.elementFromPoint(p.x+p.width/2,p.y+p.height/2)?.closest('button')===pins[i] &&
                     rects.every((other,j)=>i===j || Math.hypot(p.x-other.x,p.y-other.y)>47));
@@ -224,7 +225,7 @@ def resize_and_storage(browser, url):
     frame=page.frame_locator('iframe')
     frame.locator('header a[href="#search"]').click()
     frame.locator('#show-map').click()
-    frame.locator('.event-pin[data-activities="1,20"]').click()
+    frame.locator('.event-pin[data-activities="1,20,54"]').click()
     frame.locator('#pin-body .chat-link').click()
     expect(frame.locator('#chat-mode')).to_contain_text('до перезагрузки')
     frame.locator('#chat-join').click()

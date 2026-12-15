@@ -8,18 +8,22 @@ const activities = GoodokProduct.enrich([
   { id: 7, venue: "Зал йоги", title: "Йога для начинающих", category: "Спорт", location: "Западный", format: "Очно", date: "2026-12-10", time: "08:30", price: 1200, trial: true, description: "Спокойная практика для знакомства с основами йоги." },
   { id: 8, surpriseReason: "Попробуйте передать характер города несколькими акварельными штрихами.", venue: "Арт-мастерская", workshop: true, title: "Акварельный скетчинг", category: "Творчество", location: "Северный", format: "Очно", date: "2026-12-11", time: "15:00", price: 1700, trial: true, description: "Рисование: создайте городской скетч акварелью с преподавателем." },
   { id: 9, venue: "Онлайн-фотошкола", workshop: true, title: "Основы фотографии", category: "Творчество", location: "Онлайн", format: "Онлайн", date: "2026-12-12", time: "13:00", price: 1300, trial: false, description: "Разберитесь с композицией и настройками камеры." },
-  { id: 10, surpriseReason: "За одно занятие вы попробуете два танца — сальсу и бачату.", venue: "Танцевальный зал", title: "Социальные латиноамериканские танцы", category: "Танцы", location: "Центральный", format: "Очно", date: "2026-12-13", time: "17:00", price: 1600, trial: true, description: "Первый шаг в salsa и bachata в дружелюбной группе." },
+  { id: 10, workshop: true, surpriseReason: "За одно занятие вы попробуете два танца — сальсу и бачату.", venue: "Танцевальный зал", title: "Социальные латиноамериканские танцы", category: "Танцы", location: "Центральный", format: "Очно", date: "2026-12-13", time: "17:00", price: 1600, trial: true, description: "Первый шаг в salsa и bachata в дружелюбной группе." },
   { id: 11, title: "Фотопрогулка: город в кадре", category: "Фотография", location: "Центральный", format: "Очно", date: "2026-12-19", time: "10:00", price: 1400, trial: true, description: "Учимся замечать свет и композицию. Подойдёт камера смартфона." },
   { id: 12, title: "Шахматы: первая партия", category: "Шахматы", location: "Онлайн", format: "Онлайн", date: "2026-12-20", time: "11:00", price: 0, trial: true, description: "Правила, простые тактики и первая учебная партия для новичков." },
   { id: 13, title: "Театральная импровизация", category: "Театр", location: "Северный", format: "Очно", date: "2026-12-21", time: "19:00", price: 1900, trial: false, description: "Упражнения на внимание, сценическую речь и свободное общение." },
-  { id: 14, title: "Вышивка: ботанические мотивы", category: "Рукоделие", location: "Западный", format: "Очно", date: "2026-12-19", time: "14:00", price: 1100, trial: false, description: "Освойте базовые стежки и создайте маленькую вышивку. Материалы включены." },
+  { id: 14, workshop: true, title: "Вышивка: ботанические мотивы", category: "Рукоделие", location: "Западный", format: "Очно", date: "2026-12-19", time: "14:00", price: 1100, trial: false, description: "Освойте базовые стежки и создайте маленькую вышивку. Материалы включены." },
   { id: 15, title: "Танцы: основы хип-хопа", category: "Танцы", location: "Западный", format: "Очно", date: "2026-12-22", time: "18:00", price: 800, trial: true, description: "Ритм, базовые движения и короткая связка для начинающих." },
-  { id: 16, title: "Домашняя выпечка: булочки с корицей", category: "Кулинария", location: "Онлайн", format: "Онлайн", date: "2026-12-20", time: "15:00", price: 700, trial: false, description: "Замесите тесто и испеките ароматные булочки на своей кухне. Продукты приобретаются отдельно." },
+  { id: 16, workshop: true, title: "Домашняя выпечка: булочки с корицей", category: "Кулинария", location: "Онлайн", format: "Онлайн", date: "2026-12-20", time: "15:00", price: 700, trial: false, description: "Замесите тесто и испеките ароматные булочки на своей кухне. Продукты приобретаются отдельно." },
   { id: 17, title: "Вокал: знакомство со своим голосом", category: "Музыка", location: "Северный", format: "Очно", date: "2026-12-23", time: "18:30", price: 1600, trial: true, description: "Дыхание, мягкая распевка и первые вокальные упражнения без опыта." },
-  { id: 18, title: "Флористика: сезонный букет", category: "Флористика", location: "Центральный", format: "Очно", date: "2026-12-26", time: "12:00", price: 3200, trial: false, description: "Соберите букет и узнайте основы сочетания цветов. Материалы включены." },
-  { id: 19, title: "Рисование карандашом с нуля", category: "Творчество", location: "Онлайн", format: "Онлайн", date: "2026-12-26", time: "09:00", price: 600, trial: true, description: "Линия, форма и светотень: нарисуйте свой первый натюрморт. Нужны бумага и карандаш." },
-  { id: 20, title: "Шахматы: тактика для начинающих", category: "Шахматы", location: "Центральный", format: "Очно", date: "2026-12-27", time: "16:00", price: 950, trial: false, description: "Разберите двойной удар, связку и короткие комбинации за игровой доской." }
+  { id: 18, workshop: true, title: "Флористика: сезонный букет", category: "Флористика", location: "Центральный", format: "Очно", date: "2026-12-26", time: "12:00", price: 3200, trial: false, description: "Соберите букет и узнайте основы сочетания цветов. Материалы включены." },
+  { id: 19, workshop: true, title: "Рисование карандашом с нуля", category: "Творчество", location: "Онлайн", format: "Онлайн", date: "2026-12-26", time: "09:00", price: 600, trial: true, description: "Линия, форма и светотень: нарисуйте свой первый натюрморт. Нужны бумага и карандаш." },
+  { id: 20, title: "Шахматы: тактика для начинающих", category: "Шахматы", location: "Центральный", format: "Очно", date: "2026-12-27", time: "16:00", price: 950, trial: false, description: "Разберите двойной удар, связку и короткие комбинации за игровой доской." },
+  ...GoodokCatalog.workshops
 ]);
+// Keep a mix of subjects at the front in the default order. Explicit sorting still wins.
+const featured = new Set([1, 21, 31, 43, 50, 65]);
+activities.sort((a,b) => Number(featured.has(b.id)) - Number(featured.has(a.id)));
 
 function readStoredValue(key, fallback, validate) {
   try {
@@ -378,7 +382,7 @@ $("#reset-metrics").addEventListener("click", () => { if (window.confirm("Очи
 // The source catalog is a dated educational fixture. Use its explicit Moscow demo clock.
 // The weekly window follows the current Moscow clock.
 const collections = {
-  workshops: {title:"Творческие мастер-классы", note:"Рисование карандашом, акварель, керамика и фотография.", items:() => upcomingActivities().filter(a => a.category === "Творчество")},
+  workshops: {title:"Мастер-классы", note:"Выбери направление или посмотри все занятия. Расписание и цены учебные.", items:() => upcomingActivities().filter(a => a.workshop)},
   trials: {title:"Пробные занятия", note:"Сравни цены первого посещения и посмотри, что взять с собой.", items:() => upcomingActivities().filter(a => a.trial)},
   hot: {title:"На этой неделе", note:"Занятия на ближайшие семь дней. Время московское.", items:() => {const now=Date.now();return upcomingActivities(now).filter(a=>startMs(a)<now+DEMO_WEEK).sort(byDate);}}
 };
@@ -388,15 +392,26 @@ function renderCollection() {
   const collection = collections[route()];
   if (!collection) return;
   const items = collection.items();
-  const categories = ["", ...new Set(items.map(a => a.category))];
+  const counts = new Map([["", items.length]]);
+  for (const {category} of items) counts.set(category, (counts.get(category) || 0) + 1);
+  const categories = [...counts.keys()];
   $("#collection-title").textContent = collection.title;
   $("#collection-note").textContent = collection.note;
+  const categoryLabel = name => (name || "Все направления") + " · " + counts.get(name);
+  $("#collection-category").innerHTML = categories.map(name =>
+    `<option value="${name}">${categoryLabel(name)}</option>`
+  ).join("");
+  $("#collection-category").value = categoryFilter;
   $("#collection-filters").innerHTML = categories.map(name =>
-    `<button type="button" data-category="${name}" aria-pressed="${name === categoryFilter}">${name || "Все направления"}</button>`
+    `<button type="button" data-category="${name}" aria-pressed="${name === categoryFilter}">${categoryLabel(name)}</button>`
   ).join("");
   const filtered = items.filter(a => !categoryFilter || a.category === categoryFilter);
   $("#collection-grid").innerHTML = filtered.length ? filtered.map(card).join("") : '<div class="empty">В этой подборке пока нет предстоящих занятий.</div>';
 }
+$("#collection-category").addEventListener("change", event => {
+  categoryFilter = event.target.value;
+  renderCollection();
+});
 $("#collection-filters").addEventListener("click", event => {
   const button = event.target.closest("[data-category]");
   if (!button) return;

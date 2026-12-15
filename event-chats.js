@@ -142,7 +142,10 @@
     $("#chat-leave").hidden=false;
     $("#chat-confirm").hidden=true;
     log.replaceChildren();
-    const demo=samples[selected.id] || ["Привет! Кто идёт на занятие впервые?","Я! Давай знакомиться."];
+    const metro=activities.find(a=>a.id===selected.id)?.metro;
+    const demo=samples[selected.id] || (metro
+      ? ["Кто тоже едет на метро?", "Я! Давайте встретимся на станции «" + metro + "» за 15 минут до занятия."]
+      : ["Привет! Кто идёт на занятие впервые?","Я! Давай знакомиться."]);
     demo.forEach((text,i)=>bubble(names[(selected.id*3+i)%names.length]+" · демо",text));
     if (entry) {
       const fmt=new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});

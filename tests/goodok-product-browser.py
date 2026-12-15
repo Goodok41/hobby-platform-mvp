@@ -34,10 +34,10 @@ try:
             page.locator('#detail-back').click()
             expect(page.locator('#home-title')).to_be_visible()
         page.locator('.hero-actions a[href="#search"]').click()
-        count(20)
+        count(68)
         covers = page.locator('#results-grid .activity-art')
-        expect(covers).to_have_count(20)
-        assert len(set(covers.evaluate_all('(images) => images.map(img => img.src)'))) == 20
+        expect(covers).to_have_count(68)
+        assert len(set(covers.evaluate_all('(images) => images.map(img => img.src)'))) == 68
         covers.evaluate_all('(images) => Promise.all(images.map(img => { img.loading = "eager"; return img.decode(); }))')
         assert page.evaluate('activities.every(a => isUpcoming(a))')
         page.locator('#category').select_option('Спорт')
@@ -73,19 +73,19 @@ try:
         expect(page.locator('#results-grid')).to_contain_text('Попробуйте изменить')
         page.locator('#reset-filters').click()
         search()
-        count(20)
+        count(68)
         page.locator('#format').select_option('Онлайн')
         expect(page.locator('#location')).to_be_disabled()
         search()
-        count(5)
-        assert ids()==[3,9,12,16,19]
+        count(8)
+        assert ids()==[3,9,12,16,19,42,57,61]
         page.locator('#surprise-button').click()
         count(1)
         last=ids()
         page.locator('#next-surprise').click()
         assert ids()!=last
         page.locator('#back-to-results').click()
-        assert ids()==[3,9,12,16,19]
+        assert ids()==[3,9,12,16,19,42,57,61]
         go('saved')
         expect(page.locator('#saved-grid .card[data-id="7"]')).to_be_visible()
         go('bookings')
@@ -112,9 +112,16 @@ try:
         expect(page.locator('#quiz-results .card')).to_have_count(0)
         expect(page.locator('#quiz-message')).to_contain_text('Не нашли')
         go('workshops')
+        expect(page.locator('#collection-grid .card')).to_have_count(57)
+        page.set_viewport_size({'width':375, 'height':812})
+        page.locator('#collection-category').select_option('Наука')
         expect(page.locator('#collection-grid .card')).to_have_count(4)
+        page.set_viewport_size({'width':1200, 'height':900})
+        expect(page.locator('#collection-filters [aria-pressed="true"]')).to_have_attribute('data-category','Наука')
+        page.locator('#collection-filters button[data-category=""]').click()
+        expect(page.locator('#collection-grid .card')).to_have_count(57)
         go('trials')
-        expect(page.locator('#collection-grid .card')).to_have_count(11)
+        expect(page.locator('#collection-grid .card')).to_have_count(39)
         go('hot')
         assert page.locator('#collection-grid .card').count()>0
         go('metrics')

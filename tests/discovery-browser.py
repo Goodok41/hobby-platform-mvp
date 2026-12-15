@@ -35,7 +35,7 @@ def run(browser, url, server, database):
     source = (ROOT / 'tests/search.js').read_text()
     harness = source[source.index('function harnessTests'):source.index('\nconst result=')]
     result = page.evaluate('([fn,files]) => new Function(fn+";return harnessTests;")()(...files)',
-                           [harness,[(ROOT / name).read_text() for name in ['app.js','goodok-product.js','profile.js','accounts.js']]])
+                           [harness,[(ROOT / name).read_text() for name in ['app.js','goodok-product.js','profile.js','accounts.js','catalog.js']]])
     assert result['status'] == 'PASS', result
     print('Integration harness:', result['count'], 'assertions', flush=True)
 
@@ -72,7 +72,7 @@ def run(browser, url, server, database):
     page.locator('#advanced-filters').evaluate("el=>el.open=true")
     page.locator('#query').fill('  РИСОВАНИЕ  ')
     page.locator('#search-form button[type=submit]').click()
-    assert page.locator('#results-grid .card').evaluate_all('(cs)=>cs.map(c=>Number(c.dataset.id))') == [8,19]
+    assert page.locator('#results-grid .card').evaluate_all('(cs)=>cs.map(c=>Number(c.dataset.id))') == [21,8,19,24,25,26]
     page.locator('#advanced-filters').evaluate("el=>el.open=true")
     page.locator('#time-period').select_option('morning')
     page.locator('#weekends-only').check()
