@@ -121,7 +121,7 @@ def exercise(browser, url, mobile=False):
         loc('#pin-close').click()
     # Search is applied only on explicit submit, including while viewing the map.
     search = loc('#search-form button[type=submit]')
-    loc('#category').select_option('Спорт')
+    loc('#category input[value="Спорт"]').check()
     assert pin_ids(page) == local
     search.click()
     assert pin_ids(page) == [2,7,47,48,49]
@@ -134,8 +134,6 @@ def exercise(browser, url, mobile=False):
     search.click()
     assert pin_ids(page) == [7]
     loc('#reset-filters').click()
-    assert pin_ids(page) == [7]
-    search.click()
     assert pin_ids(page) == local
     loc('#surprise-button').click()
     expect(loc('#map-index button')).to_have_count(1)

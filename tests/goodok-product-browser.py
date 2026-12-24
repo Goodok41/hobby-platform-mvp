@@ -40,7 +40,7 @@ try:
         assert len(set(covers.evaluate_all('(images) => images.map(img => img.src)'))) == 68
         covers.evaluate_all('(images) => Promise.all(images.map(img => { img.loading = "eager"; return img.decode(); }))')
         assert page.evaluate('activities.every(a => isUpcoming(a))')
-        page.locator('#category').select_option('Спорт')
+        page.locator('#category input[value="Спорт"]').check()
         page.locator('#format').select_option('Очно')
         page.locator('#location').select_option('Славянский бульвар')
         page.locator('#max-price').fill('1200')
