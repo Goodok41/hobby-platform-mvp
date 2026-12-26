@@ -810,6 +810,16 @@ document.addEventListener('click',event=>{
 // Contact details are used only for the demo form and never stored or sent.
 let pendingBooking = null;
 let bookingBusy = false;
+const DEMO_BOOKING_NAMES = ["Алексей Демо", "Мария Демо", "Дмитрий Демо", "Анна Демо", "Иван Демо"];
+function randomBookingDemo() {
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const code = randInt(100, 999);
+  return {
+    name: DEMO_BOOKING_NAMES[randInt(0, DEMO_BOOKING_NAMES.length - 1)],
+    email: `demo.user.${code}@example.test`,
+    phone: `+7 999 ${code}-${randInt(10, 99)}-${randInt(10, 99)}`
+  };
+}
 function openBookingForm(id,trigger) {
   if(accountLoading){toast("Профиль загружается. Повторите действие.");return;}
   const activity=activities.find(a=>a.id===id);
@@ -821,8 +831,10 @@ function openBookingForm(id,trigger) {
   $("#booking-form").reset();
   $("#booking-name").setCustomValidity('');$("#booking-phone").setCustomValidity('');
   $("#booking-form").hidden=false;$("#payment-preview").hidden=true;
-  $("#booking-name").value=activeProfile?.name||"";
-  $("#booking-email").value=activeProfile?.email||"";
+  const demo = randomBookingDemo();
+  $("#booking-name").value=activeProfile?.name||demo.name;
+  $("#booking-email").value=activeProfile?.email||demo.email;
+  $("#booking-phone").value=demo.phone;
   $("#booking-title").textContent=activity.title;
   $("#booking-summary").textContent=`${formatDate(schedule.date)} · ${schedule.time} мск · ${GoodokProduct.money(activity.firstPrice)}`;
   $("#booking-availability").textContent=activity.demoSeats>0?`Свободных мест: ${activity.demoSeats} (демо)`:'Свободных мест нет (демо). Выберите другое занятие.';
